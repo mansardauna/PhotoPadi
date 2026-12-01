@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { planForAmount } from "@/lib/plans";
+import { PLANS, planForAmount } from "@/lib/plans";
+import { signToken } from "@/lib/token";
 
 // Verifies a Paystack transaction server-side before the client unlocks a download.
 // Requires PAYSTACK_SECRET_KEY (never expose it to the browser).
@@ -48,5 +49,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Payment amount does not match a plan." }, { status: 402 });
   }
   seen.add(reference);
-  return NextResponse.json({ ok: true, plan });
+  let token: string | null = null;
+  try {
+    token = signToken({ ref: reference, plan, exp: Date.now() + PLANS[plan].validHours * 3600 * 1000 });
+  } catch {
+    token = null; // AI editing disabled until TOKEN_SECRET is set
+  }
+  return NextResponse.json({ ok: true, plan, token });
 }

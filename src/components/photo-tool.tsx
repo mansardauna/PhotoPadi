@@ -2,21 +2,24 @@
 
 import { Camera, Download, ImagePlus, Loader2, Move, RefreshCw, ZoomIn } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AiEditor } from "@/components/ai-editor";
+import { Checklist } from "@/components/checklist";
+import { CUSTOM, FieldPicker } from "@/components/field-picker";
 import { Paywall } from "@/components/paywall";
+import { runChecks, type Check } from "@/lib/checks";
 import {
   downloadBlob,
   encodeToKB,
   loadPhoto,
+  loadPhotoFromUrl,
   printSheet,
   renderPhoto,
   watermark,
   type Adjust,
   type LoadedPhoto,
 } from "@/lib/photo";
-import { BACKGROUNDS, PRESETS, findPreset, type Background } from "@/lib/presets";
+import { BACKGROUNDS, PRESETS, findPreset, rulesFor, type Background } from "@/lib/presets";
 import { consume, getUnlock } from "@/lib/unlock";
-
-const CUSTOM = "custom";
 
 type Result = { previewUrl: string; blob: Blob | null; kb: number | null; width: number; height: number; resized: boolean };
 
@@ -32,6 +35,9 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
   const [result, setResult] = useState<Result | null>(null);
   const [unlocked, setUnlocked] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
+  const [checks, setChecks] = useState<Check[] | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [history, setHistory] = useState<LoadedPhoto[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const renderId = useRef(0);
@@ -41,6 +47,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
     ? { width: preset.width, height: preset.height, maxKB: preset.maxKB, printSheet: Boolean(preset.printSheet) }
     : { ...custom, printSheet: false };
   const paidFeature = background !== "original" || spec.printSheet;
+  const rules = rulesFor(preset);
 
   useEffect(() => {
     const sync = () => setUnlocked(getUnlock().canDownload);
@@ -80,12 +87,28 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
       const previewUrl = (locked ? watermark(finalCanvas) : finalCanvas).toDataURL("image/jpeg", 0.9);
       setResult({ previewUrl, blob, kb, width, height, resized });
       setStatus("ready");
+      setChecking(true);
+      runChecks({
+        canvas: out,
+        rules,
+        backgroundHex: bg,
+        kb,
+        maxKB: spec.maxKB,
+        width: spec.printSheet ? out.width : width,
+        height: spec.printSheet ? out.height : height,
+        targetWidth: spec.width,
+        targetHeight: spec.height,
+      })
+        .then((c) => id === renderId.current && setChecks(c))
+        .catch(() => id === renderId.current && setChecks(null))
+        .finally(() => id === renderId.current && setChecking(false));
     } catch (e) {
       if (id !== renderId.current) return;
       setStatus("error");
       setMessage(e instanceof Error ? e.message : "Something went wrong while processing your photo.");
     }
-  }, [photo, background, adjust, spec.width, spec.height, spec.maxKB, spec.printSheet, paidFeature]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- rules is derived from the preset slug
+  }, [photo, background, adjust, spec.width, spec.height, spec.maxKB, spec.printSheet, paidFeature, slug]);
 
   useEffect(() => {
     const t = setTimeout(rerender, 150);
@@ -97,6 +120,8 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
     setStatus("loading");
     setMessage("Finding your face… (the first time can take a few seconds)");
     setResult(null);
+    setChecks(null);
+    setHistory([]);
     setAdjust({ zoom: 1, offsetX: 0, offsetY: 0 });
     try {
       const p = await loadPhoto(file);
@@ -106,6 +131,48 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
       setStatus("error");
       setMessage(e instanceof Error ? e.message : "Couldn't open that photo.");
     }
+  }
+
+  /** The current photo, cropped generously around the face, for the AI to edit. */
+  function aiSource() {
+    if (!photo) return null;
+    const { width: W, height: H } = photo.canvas;
+    const r = photo.face
+      ? (() => {
+          const ch = Math.min(H, (photo.face.h / 0.38) * 1.35);
+          const cw = Math.min(W, ch * 0.8);
+          const cx = photo.face.x + photo.face.w / 2;
+          const cy = photo.face.y + photo.face.h * 0.62;
+          const x = Math.max(0, Math.min(W - cw, cx - cw / 2));
+          const y = Math.max(0, Math.min(H - ch, cy - ch / 2));
+          return { x, y, w: cw, h: ch };
+        })()
+      : { x: 0, y: 0, w: W, h: H };
+    const scale = Math.min(1, 1024 / Math.max(r.w, r.h));
+    const c = document.createElement("canvas");
+    c.width = Math.round(r.w * scale);
+    c.height = Math.round(r.h * scale);
+    c.getContext("2d")?.drawImage(photo.canvas, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.9);
+  }
+
+  async function applyAiResult(dataUrl: string) {
+    if (!photo) return;
+    const edited = await loadPhotoFromUrl(dataUrl);
+    setHistory((h) => [...h, photo]);
+    setAdjust({ zoom: 1, offsetX: 0, offsetY: 0 });
+    setPhoto(edited);
+  }
+
+  function undoAi() {
+    setHistory((h) => {
+      const prev = h[h.length - 1];
+      if (prev) {
+        setPhoto(prev);
+        setAdjust({ zoom: 1, offsetX: 0, offsetY: 0 });
+      }
+      return h.slice(0, -1);
+    });
   }
 
   async function download() {
@@ -185,6 +252,14 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
           </div>
         ) : null}
         {message ? <p className="mt-3 text-sm text-slate-600">{message}</p> : null}
+        <div className="mt-4">
+          <Checklist
+            checks={photo ? checks : null}
+            loading={checking}
+            reminders={photo ? rules.reminders : []}
+            fieldName={preset ? preset.shortName : "Custom"}
+          />
+        </div>
       </div>
 
       {/* Controls */}
@@ -215,25 +290,14 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
           />
         </div>
 
-        <label className="block text-sm font-semibold">
-          What is the photo for?
-          <select
-            value={slug}
-            onChange={(e) => {
-              setSlug(e.target.value);
-              const p = findPreset(e.target.value);
-              if (p) setBackground(p.background);
-            }}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal"
-          >
-            {PRESETS.map((p) => (
-              <option key={p.slug} value={p.slug}>
-                {p.shortName}
-              </option>
-            ))}
-            <option value={CUSTOM}>Custom size (enter your portal&apos;s rules)</option>
-          </select>
-        </label>
+        <FieldPicker
+          value={slug}
+          onChange={(v) => {
+            setSlug(v);
+            const p = findPreset(v);
+            if (p) setBackground(p.background);
+          }}
+        />
 
         {slug === CUSTOM ? (
           <div className="grid grid-cols-3 gap-2">
@@ -333,6 +397,16 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Reset position
           </button>
         </div>
+
+        {photo ? (
+          <AiEditor
+            getSource={aiSource}
+            onEdited={applyAiResult}
+            canUndo={history.length > 0}
+            onUndo={undoAi}
+            onNeedPayment={() => setShowPaywall(true)}
+          />
+        ) : null}
 
         <button
           type="button"

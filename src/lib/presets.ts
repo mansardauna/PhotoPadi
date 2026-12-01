@@ -4,8 +4,29 @@
 
 export type Background = "white" | "red" | "blue" | "original";
 
+export type Rules = {
+  /** Face (forehead-to-chin) height as a fraction of photo height. */
+  faceHeight: [number, number];
+  neutralExpression: boolean;
+  plainBackground: boolean;
+  /** Things we can't check automatically; shown as reminders. */
+  reminders: string[];
+};
+
+export const DEFAULT_RULES: Rules = {
+  faceHeight: [0.38, 0.62],
+  neutralExpression: true,
+  plainBackground: true,
+  reminders: [
+    "No glasses, caps or sunglasses (religious head coverings are fine if your whole face shows)",
+    "A recent photo taken in the last 6 months",
+  ],
+};
+
 export type Preset = {
   slug: string;
+  icon: "school" | "exam" | "flag" | "nysc" | "plane" | "print" | "briefcase";
+  rules?: Partial<Rules>;
   name: string;
   shortName: string;
   width: number; // output pixels
@@ -29,7 +50,7 @@ export const BACKGROUNDS: Record<Exclude<Background, "original">, { label: strin
 const commonFaq = [
   {
     q: "Does my photo get uploaded to your server?",
-    a: "No. Cropping, background change and compression all happen inside your browser, on your own phone or computer. Only your payment goes to Paystack.",
+    a: "No. Cropping, background change, compression and the requirement check happen inside your browser, on your own phone or computer. If you choose an AI edit, that photo is sent to Google's AI to make the edit, and we don't store it.",
   },
   {
     q: "What if my portal asks for a different size?",
@@ -40,6 +61,7 @@ const commonFaq = [
 export const PRESETS: Preset[] = [
   {
     slug: "university-portal-passport-20kb",
+    icon: "school",
     name: "University portal passport photo (20KB, white background)",
     shortName: "University portal · 20KB",
     width: 413,
@@ -68,6 +90,7 @@ export const PRESETS: Preset[] = [
   },
   {
     slug: "post-utme-passport-photo",
+    icon: "exam",
     name: "Post-UTME screening passport photo (under 50KB)",
     shortName: "Post-UTME · 50KB",
     width: 350,
@@ -89,6 +112,7 @@ export const PRESETS: Preset[] = [
   },
   {
     slug: "red-background-passport-photo",
+    icon: "flag",
     name: "Red background passport photo",
     shortName: "Red background",
     width: 413,
@@ -110,12 +134,19 @@ export const PRESETS: Preset[] = [
   },
   {
     slug: "nysc-portal-passport-photo",
+    icon: "nysc",
     name: "NYSC portal passport photo",
     shortName: "NYSC portal",
     width: 413,
     height: 531,
     maxKB: 100,
     background: "white",
+    rules: {
+      reminders: [
+        "No glasses or caps (religious head coverings are fine if your whole face shows)",
+        "Use your real, recent face: it is used to identify you at camp",
+      ],
+    },
     keywords: [
       "nysc passport photograph size",
       "nysc portal passport upload",
@@ -131,6 +162,7 @@ export const PRESETS: Preset[] = [
   },
   {
     slug: "nigeria-visa-photo",
+    icon: "plane",
     name: "Nigeria visa photo (350×450)",
     shortName: "Nigeria visa",
     width: 350,
@@ -144,7 +176,31 @@ export const PRESETS: Preset[] = [
     faq: commonFaq,
   },
   {
+    slug: "cv-job-application-photo",
+    icon: "briefcase",
+    name: "Professional photo for CV and job applications",
+    shortName: "CV / job application",
+    width: 600,
+    height: 600,
+    maxKB: 200,
+    background: "white",
+    rules: {
+      faceHeight: [0.3, 0.55],
+      neutralExpression: false,
+      reminders: ["Wear what you would wear to the interview", "A friendly, natural smile is fine"],
+    },
+    keywords: ["professional photo for cv", "linkedin profile photo nigeria", "job application passport photo"],
+    intro:
+      "Recruiters and job portals in Nigeria often ask for a clear professional photo. This preset makes a square, well-lit headshot on a clean background, sized for CVs, LinkedIn and job application forms.",
+    tips: [
+      "Face a window for soft, even light.",
+      "Plain, neat clothing looks more professional than busy patterns.",
+    ],
+    faq: commonFaq,
+  },
+  {
     slug: "passport-photo-print-sheet",
+    icon: "print",
     name: "Printable passport photos (35×45mm sheet)",
     shortName: "Print sheet 35×45mm",
     width: 413,
@@ -174,5 +230,7 @@ export const PRESETS: Preset[] = [
 ];
 
 export const findPreset = (slug: string) => PRESETS.find((p) => p.slug === slug);
+
+export const rulesFor = (preset: Preset | null | undefined): Rules => ({ ...DEFAULT_RULES, ...(preset?.rules ?? {}) });
 
 export const DEFAULT_PRESET = PRESETS[0];

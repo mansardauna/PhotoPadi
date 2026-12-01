@@ -6,6 +6,8 @@ export const PLANS = {
     priceNaira: 300,
     amountKobo: 30000,
     note: "Pay once, download this photo, signature or print sheet without the watermark.",
+    aiEdits: 3,
+    validHours: 24,
   },
   daypass: {
     id: "daypass",
@@ -13,6 +15,8 @@ export const PLANS = {
     priceNaira: 500,
     amountKobo: 50000,
     note: "Unlimited clean downloads for 24 hours. Great for families, cafés and retakes.",
+    aiEdits: 15,
+    validHours: 24,
   },
 } as const;
 

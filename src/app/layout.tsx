@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: "%s | PhotoPadi",
   },
   description:
-    "Make a passport photograph for Nigerian school portals, Post-UTME, NYSC and visas in one minute. Change the background to white or red, crop to size and reduce to 20KB or 50KB. Your photo never leaves your phone.",
+    "Make a passport photograph for Nigerian school portals, Post-UTME, NYSC and visas in one minute. Change the background, check it against the requirements, fix it with AI and reduce it to 20KB or 50KB.",
   applicationName: SITE_NAME,
   openGraph: { type: "website", locale: "en_NG", siteName: SITE_NAME, url: SITE_URL },
   twitter: { card: "summary_large_image" },
@@ -59,7 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 Photo<span className="text-emerald-700">Padi</span>
               </div>
               <p className="text-slate-600">
-                Passport photos and signatures for Nigerian portals. Processed on your own device: we never see or
+                Passport photos and signatures for Nigerian portals. Basic tools run on your own device, and we never
                 store your photo.
               </p>
             </div>

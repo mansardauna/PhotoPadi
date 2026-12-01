@@ -48,7 +48,15 @@ export function Paywall({ onUnlocked }: { onUnlocked: () => void }) {
     setError("");
     if (!PUBLIC_KEY) {
       if (DEV) {
-        grant(plan); // local testing without Paystack keys
+        // Local testing without Paystack keys: unlock, and ask for a dev AI token.
+        const t = await fetch("/api/dev-token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ plan }),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+        grant(plan, t?.token ?? null);
         onUnlocked();
         return;
       }
@@ -77,9 +85,9 @@ export function Paywall({ onUnlocked }: { onUnlocked: () => void }) {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ reference: t.reference }),
             });
-            const data = (await res.json()) as { ok?: boolean; plan?: PlanId; error?: string };
+            const data = (await res.json()) as { ok?: boolean; plan?: PlanId; token?: string | null; error?: string };
             if (!res.ok || !data.ok || !data.plan) throw new Error(data.error ?? "Payment could not be verified.");
-            grant(data.plan);
+            grant(data.plan, data.token);
             onUnlocked();
           } catch (e) {
             setError(
@@ -104,7 +112,7 @@ export function Paywall({ onUnlocked }: { onUnlocked: () => void }) {
   return (
     <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-5">
       <div className="mb-3 flex items-center gap-2 font-bold text-emerald-900">
-        <Lock className="h-4 w-4" aria-hidden="true" /> Remove the watermark and download
+        <Lock className="h-4 w-4" aria-hidden="true" /> Remove the watermark, download and unlock AI edits
       </div>
       {PUBLIC_KEY ? (
         <label className="mb-3 block text-xs font-semibold text-emerald-900">

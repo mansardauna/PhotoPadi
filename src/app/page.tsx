@@ -8,7 +8,7 @@ const faq = [
   },
   {
     q: "Is my photo safe?",
-    a: "Yes. Everything happens inside your browser on your own phone or computer. Your photo is never uploaded to our server.",
+    a: "Yes. Cropping, background change, compression and the requirement check all happen inside your browser on your own phone or computer, and your photo is never uploaded to our server. Only if you choose an AI edit is the photo sent to Google's AI to make that edit, and we don't store it.",
   },
   {
     q: "Can I use a selfie?",
@@ -16,7 +16,15 @@ const faq = [
   },
   {
     q: "What do I get for ₦300?",
-    a: "One clean download without the watermark, with the background changed to white, red or blue, or a print-ready sheet of eight passport photos. The ₦500 pass gives unlimited downloads for 24 hours.",
+    a: "One clean download without the watermark, with the background changed to white, red or blue, or a print-ready sheet of eight passport photos, plus 3 AI edits. The ₦500 pass gives unlimited downloads and 15 AI edits for 24 hours.",
+  },
+  {
+    q: "What does the AI edit do?",
+    a: "Type what you want fixed, like 'make the lighting brighter' or 'change my shirt to plain navy', and the AI edits your photo. It can fix lighting, shadows, colours, clothing and head coverings, but never changes your face, skin tone or features, because official photos must show you as you are.",
+  },
+  {
+    q: "How does the requirement check work?",
+    a: "After you pick where you'll use the photo, we check it automatically: one clear face, eyes open, head straight, neutral expression, good light, sharpness, plain background, size and KB limit. Anything that needs fixing is marked so you can fix it before you pay or upload.",
   },
   {
     q: "Can I wear my hijab?",
@@ -33,8 +41,8 @@ export default function Home() {
             Passport photo for any Nigerian portal, <span className="text-emerald-700">in one minute.</span>
           </h1>
           <p className="mt-4 max-w-2xl text-base text-slate-700 sm:text-lg">
-            Snap a selfie. We crop it to passport size, change the background to white or red, and shrink it to
-            20KB, 50KB or whatever your school, NYSC or visa portal asks for.
+            Snap a selfie and pick where you&apos;ll use it. We crop it, change the background, check it against
+            the requirements and shrink it to the KB limit. Need a fix? Just tell the AI what to change.
           </p>
           <div className="mt-5">
             <TrustBar />

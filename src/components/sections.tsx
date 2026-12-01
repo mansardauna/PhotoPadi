@@ -5,7 +5,7 @@ import { PRESETS } from "@/lib/presets";
 
 export function TrustBar() {
   const items = [
-    { icon: ShieldCheck, text: "Your photo never leaves your phone" },
+    { icon: ShieldCheck, text: "Processed on your phone, never stored" },
     { icon: Zap, text: "Ready in under a minute" },
     { icon: Smartphone, text: "Works on any smartphone" },
   ];
@@ -54,7 +54,7 @@ export function Pricing() {
           <div className="text-3xl font-extrabold">Free</div>
           <div className="mb-3 font-semibold">Resize &amp; compress</div>
           <ul className="space-y-2 text-sm text-slate-600">
-            {["Crop to passport shape", "Reduce to 20KB, 50KB or any limit", "Signature cleaner & resizer"].map((t) => (
+            {["Crop to passport shape", "Reduce to 20KB, 50KB or any limit", "Automatic requirement check", "Signature cleaner & resizer"].map((t) => (
               <li key={t} className="flex gap-2">
                 <Check className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" /> {t}
               </li>
@@ -69,7 +69,7 @@ export function Pricing() {
             <div className="text-3xl font-extrabold">₦{p.priceNaira}</div>
             <div className="mb-3 font-semibold">{p.label}</div>
             <ul className={`space-y-2 text-sm ${p.id === "daypass" ? "text-emerald-50" : "text-slate-600"}`}>
-              {["White, red or blue background", "Print sheet with eight 35×45mm photos", p.note].map((t) => (
+              {["White, red or blue background", "Print sheet with eight 35×45mm photos", `${p.aiEdits} AI edits included`, p.note].map((t) => (
                 <li key={t} className="flex gap-2">
                   <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> {t}
                 </li>

@@ -95,6 +95,12 @@ export async function loadPhoto(file: File): Promise<LoadedPhoto> {
   return { canvas, face, cutout: null };
 }
 
+/** Load an image from a data URL (used for AI-edited photos). */
+export async function loadPhotoFromUrl(dataUrl: string): Promise<LoadedPhoto> {
+  const blob = await (await fetch(dataUrl)).blob();
+  return loadPhoto(new File([blob], "edited.jpg", { type: blob.type || "image/png" }));
+}
+
 /** Separate the person from the background (soft edges kept). */
 export async function ensureCutout(photo: LoadedPhoto): Promise<HTMLCanvasElement> {
   if (photo.cutout) return photo.cutout;

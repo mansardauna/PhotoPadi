@@ -16,6 +16,12 @@ export default function PrivacyPage() {
         and jsDelivr&apos;s servers. Only the model files are downloaded; your image is not sent.
       </p>
       <p>
+        <strong>AI edits are optional.</strong> If you tick the consent box and apply an AI edit, a cropped copy of
+        your photo and your instruction are sent to Google&apos;s Gemini API to make the edit. The edited photo comes
+        straight back to your browser. PhotoPadi does not store the photo or the edit. Google processes it under its
+        own API terms.
+      </p>
+      <p>
         When you pay, Paystack processes the payment and receives your email address and payment details under its own
         privacy policy. We only receive the payment reference to confirm it was successful.
       </p>
