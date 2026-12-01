@@ -1,0 +1,178 @@
+// Photo presets. Nigerian portals rarely publish one official digital spec and
+// requirements change between schools and years, so every preset is a common,
+// safe format and every page tells the user to confirm their portal's rule.
+
+export type Background = "white" | "red" | "blue" | "original";
+
+export type Preset = {
+  slug: string;
+  name: string;
+  shortName: string;
+  width: number; // output pixels
+  height: number;
+  maxKB: number;
+  minKB?: number;
+  background: Background;
+  printSheet?: boolean;
+  keywords: string[];
+  intro: string;
+  tips: string[];
+  faq: { q: string; a: string }[];
+};
+
+export const BACKGROUNDS: Record<Exclude<Background, "original">, { label: string; hex: string }> = {
+  white: { label: "White", hex: "#FFFFFF" },
+  red: { label: "Red", hex: "#C8102E" },
+  blue: { label: "Light blue", hex: "#CFE3F7" },
+};
+
+const commonFaq = [
+  {
+    q: "Does my photo get uploaded to your server?",
+    a: "No. Cropping, background change and compression all happen inside your browser, on your own phone or computer. Only your payment goes to Paystack.",
+  },
+  {
+    q: "What if my portal asks for a different size?",
+    a: "Use the custom size option to set the exact width, height and maximum KB your portal shows on its upload page.",
+  },
+];
+
+export const PRESETS: Preset[] = [
+  {
+    slug: "university-portal-passport-20kb",
+    name: "University portal passport photo (20KB, white background)",
+    shortName: "University portal · 20KB",
+    width: 413,
+    height: 531,
+    maxKB: 20,
+    background: "white",
+    keywords: [
+      "reduce passport photo to 20kb",
+      "school portal passport photograph",
+      "passport photo white background 20kb",
+    ],
+    intro:
+      "Many Nigerian university and polytechnic portals ask for a passport photograph on a white background, no bigger than about 20KB. This preset makes a 35×45 passport-shaped photo and squeezes it under 20KB without making your face blurry.",
+    tips: [
+      "Face the camera directly, with good light on your face.",
+      "Remove glasses and caps. Religious head coverings are usually allowed if your face is fully visible.",
+      "Wear dark or coloured clothes so you stand out from the white background.",
+    ],
+    faq: [
+      {
+        q: "Why does my school portal reject my photo?",
+        a: "Usually the file is too large (over the KB limit), the wrong shape, or not a JPG. This tool fixes all three.",
+      },
+      ...commonFaq,
+    ],
+  },
+  {
+    slug: "post-utme-passport-photo",
+    name: "Post-UTME screening passport photo (under 50KB)",
+    shortName: "Post-UTME · 50KB",
+    width: 350,
+    height: 450,
+    maxKB: 50,
+    background: "white",
+    keywords: [
+      "post utme passport photograph size",
+      "post utme passport upload",
+      "resize passport for screening",
+    ],
+    intro:
+      "Post-UTME and screening forms usually want a recent passport photograph as a small JPG. This preset makes a clean 35×45 photo on a white background under 50KB, which suits most screening portals.",
+    tips: [
+      "Check your school's screening instructions: some ask for a red background or a smaller file.",
+      "Use a recent photo. Old or edited photos can get you disqualified at screening.",
+    ],
+    faq: commonFaq,
+  },
+  {
+    slug: "red-background-passport-photo",
+    name: "Red background passport photo",
+    shortName: "Red background",
+    width: 413,
+    height: 531,
+    maxKB: 50,
+    background: "red",
+    keywords: [
+      "red background passport photo",
+      "change passport background to red",
+      "passport photograph red background online",
+    ],
+    intro:
+      "Some schools and organisations ask for a passport photograph on a red background. Upload any clear selfie and this tool replaces the background with a solid red and crops it to passport shape.",
+    tips: [
+      "Avoid red clothing, or it will blend into the background.",
+      "Stand away from the wall so there are no strong shadows behind you.",
+    ],
+    faq: commonFaq,
+  },
+  {
+    slug: "nysc-portal-passport-photo",
+    name: "NYSC portal passport photo",
+    shortName: "NYSC portal",
+    width: 413,
+    height: 531,
+    maxKB: 100,
+    background: "white",
+    keywords: [
+      "nysc passport photograph size",
+      "nysc portal passport upload",
+      "nysc passport photo white background",
+    ],
+    intro:
+      "Prospective corps members need a clear passport photograph for the NYSC portal and for documents at camp. This preset makes a white-background 35×45 photo as a small JPG. Always follow the size shown on the NYSC upload page if it differs.",
+    tips: [
+      "Use your real, recent face: the photo is used for identification at camp.",
+      "If the portal shows a KB limit, set it in the custom option before downloading.",
+    ],
+    faq: commonFaq,
+  },
+  {
+    slug: "nigeria-visa-photo",
+    name: "Nigeria visa photo (350×450)",
+    shortName: "Nigeria visa",
+    width: 350,
+    height: 450,
+    maxKB: 200,
+    background: "white",
+    keywords: ["nigeria visa photo size", "nigerian visa photo 350x450", "nigeria e-visa photo"],
+    intro:
+      "Nigeria visa applications commonly use a 350×450 pixel photo on a plain white background. This preset produces exactly that size as a JPG.",
+    tips: ["Keep a neutral expression with both eyes open.", "No glasses, and no shadows on your face."],
+    faq: commonFaq,
+  },
+  {
+    slug: "passport-photo-print-sheet",
+    name: "Printable passport photos (35×45mm sheet)",
+    shortName: "Print sheet 35×45mm",
+    width: 413,
+    height: 531,
+    maxKB: 2000,
+    background: "white",
+    printSheet: true,
+    keywords: [
+      "print passport photograph",
+      "passport photo 35x45 print",
+      "passport photo for jamb registration",
+    ],
+    intro:
+      "JAMB CBT centres, embassies and many offices still ask for printed passport photographs. This makes a print-ready 4×6 inch sheet with eight 35×45mm photos you can print at any photo shop or cybercafé.",
+    tips: [
+      "Print on glossy photo paper at 100% scale (no 'fit to page').",
+      "Cut along the light guide lines.",
+    ],
+    faq: [
+      {
+        q: "Where can I print it?",
+        a: "Any photo studio, POS/cybercafé or business centre with a photo printer. Ask them to print at actual size on 4×6 inch (10×15cm) photo paper.",
+      },
+      ...commonFaq,
+    ],
+  },
+];
+
+export const findPreset = (slug: string) => PRESETS.find((p) => p.slug === slug);
+
+export const DEFAULT_PRESET = PRESETS[0];

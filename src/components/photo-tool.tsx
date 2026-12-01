@@ -1,0 +1,368 @@
+"use client";
+
+import { Camera, Download, ImagePlus, Loader2, Move, RefreshCw, ZoomIn } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Paywall } from "@/components/paywall";
+import {
+  downloadBlob,
+  encodeToKB,
+  loadPhoto,
+  printSheet,
+  renderPhoto,
+  watermark,
+  type Adjust,
+  type LoadedPhoto,
+} from "@/lib/photo";
+import { BACKGROUNDS, PRESETS, findPreset, type Background } from "@/lib/presets";
+import { consume, getUnlock } from "@/lib/unlock";
+
+const CUSTOM = "custom";
+
+type Result = { previewUrl: string; blob: Blob | null; kb: number | null; width: number; height: number; resized: boolean };
+
+export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
+  const start = (initialSlug && findPreset(initialSlug)) || PRESETS[0];
+  const [slug, setSlug] = useState(start.slug);
+  const [custom, setCustom] = useState({ width: 413, height: 531, maxKB: 50 });
+  const [background, setBackground] = useState<Background>(start.background);
+  const [adjust, setAdjust] = useState<Adjust>({ zoom: 1, offsetX: 0, offsetY: 0 });
+  const [photo, setPhoto] = useState<LoadedPhoto | null>(null);
+  const [status, setStatus] = useState<"idle" | "loading" | "rendering" | "ready" | "error">("idle");
+  const [message, setMessage] = useState("");
+  const [result, setResult] = useState<Result | null>(null);
+  const [unlocked, setUnlocked] = useState(false);
+  const [showPaywall, setShowPaywall] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const renderId = useRef(0);
+
+  const preset = slug === CUSTOM ? null : findPreset(slug) ?? PRESETS[0];
+  const spec = preset
+    ? { width: preset.width, height: preset.height, maxKB: preset.maxKB, printSheet: Boolean(preset.printSheet) }
+    : { ...custom, printSheet: false };
+  const paidFeature = background !== "original" || spec.printSheet;
+
+  useEffect(() => {
+    const sync = () => setUnlocked(getUnlock().canDownload);
+    sync();
+    window.addEventListener("photopadi-unlock", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("photopadi-unlock", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  const rerender = useCallback(async () => {
+    if (!photo) return;
+    const id = ++renderId.current;
+    setStatus("rendering");
+    try {
+      const bg = background === "original" ? null : BACKGROUNDS[background].hex;
+      const out = await renderPhoto(photo, { width: spec.width, height: spec.height, background: bg, adjust });
+      if (id !== renderId.current) return;
+      const finalCanvas = spec.printSheet ? printSheet(out) : out;
+      let blob: Blob | null = null;
+      let kb: number | null = null;
+      let resized = false;
+      let width = finalCanvas.width;
+      let height = finalCanvas.height;
+      if (!spec.printSheet) {
+        const enc = await encodeToKB(finalCanvas, spec.maxKB);
+        blob = enc.blob;
+        kb = enc.blob.size / 1024;
+        resized = enc.resized;
+        width = enc.width;
+        height = enc.height;
+      }
+      if (id !== renderId.current) return;
+      const locked = paidFeature && !getUnlock().canDownload;
+      const previewUrl = (locked ? watermark(finalCanvas) : finalCanvas).toDataURL("image/jpeg", 0.9);
+      setResult({ previewUrl, blob, kb, width, height, resized });
+      setStatus("ready");
+    } catch (e) {
+      if (id !== renderId.current) return;
+      setStatus("error");
+      setMessage(e instanceof Error ? e.message : "Something went wrong while processing your photo.");
+    }
+  }, [photo, background, adjust, spec.width, spec.height, spec.maxKB, spec.printSheet, paidFeature]);
+
+  useEffect(() => {
+    const t = setTimeout(rerender, 150);
+    return () => clearTimeout(t);
+  }, [rerender, unlocked]);
+
+  async function onFile(file: File | undefined) {
+    if (!file) return;
+    setStatus("loading");
+    setMessage("Finding your face… (the first time can take a few seconds)");
+    setResult(null);
+    setAdjust({ zoom: 1, offsetX: 0, offsetY: 0 });
+    try {
+      const p = await loadPhoto(file);
+      setPhoto(p);
+      setMessage(p.face ? "" : "We couldn't find a face, so we centred the photo. Use the sliders to adjust.");
+    } catch (e) {
+      setStatus("error");
+      setMessage(e instanceof Error ? e.message : "Couldn't open that photo.");
+    }
+  }
+
+  async function download() {
+    if (!result) return;
+    if (paidFeature && !getUnlock().canDownload) {
+      setShowPaywall(true);
+      return;
+    }
+    if (paidFeature && !consume()) {
+      setShowPaywall(true);
+      return;
+    }
+    const name = preset ? preset.slug : `passport-${spec.width}x${spec.height}`;
+    if (spec.printSheet) {
+      const bg = background === "original" ? null : BACKGROUNDS[background].hex;
+      const out = await renderPhoto(photo!, { width: spec.width, height: spec.height, background: bg, adjust });
+      const sheet = printSheet(out);
+      const blob = await new Promise<Blob | null>((r) => sheet.toBlob(r, "image/jpeg", 0.95));
+      if (blob) downloadBlob(blob, `${name}-4x6.jpg`);
+    } else if (result.blob) {
+      downloadBlob(result.blob, `${name}.jpg`);
+    }
+    setShowPaywall(false);
+  }
+
+  const busy = status === "loading" || status === "rendering";
+
+  return (
+    <div className="grid gap-6 rounded-[28px] border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:grid-cols-[1fr_1.1fr]">
+      {/* Preview */}
+      <div>
+        <div className="relative flex aspect-[4/5] max-h-[65vh] w-full items-center justify-center overflow-hidden rounded-2xl bg-[repeating-conic-gradient(#f1f5f9_0%_25%,#fff_0%_50%)] bg-[length:24px_24px]">
+          {result ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={result.previewUrl}
+              alt="Preview of your passport photo"
+              className="max-h-full max-w-full rounded-md shadow-lg"
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className="flex h-full w-full flex-col items-center justify-center p-8 text-center text-slate-600"
+            >
+              <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-700 text-white">
+                <ImagePlus className="h-7 w-7" aria-hidden="true" />
+              </span>
+              <span className="text-base font-bold text-slate-900">Tap to upload your photo</span>
+              <span className="mt-1 text-sm">or take a selfie below. Your preview appears here.</span>
+            </button>
+          )}
+          {busy ? (
+            <div className="absolute inset-0 flex items-center justify-center bg-white/60">
+              <Loader2 className="h-8 w-8 animate-spin text-emerald-700" aria-label="Processing" />
+            </div>
+          ) : null}
+        </div>
+        {result ? (
+          <div className="mt-3 flex flex-wrap gap-2 text-xs">
+            <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold">
+              {result.width}×{result.height}px
+            </span>
+            {result.kb !== null ? (
+              <span className={`rounded-full px-3 py-1 font-semibold ${result.kb <= spec.maxKB ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-700"}`}>
+                {result.kb.toFixed(1)}KB (limit {spec.maxKB}KB)
+              </span>
+            ) : (
+              <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold">4×6 inch print · 300dpi</span>
+            )}
+            <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold">JPG</span>
+            {result.resized ? (
+              <span className="rounded-full bg-amber-100 px-3 py-1 font-semibold text-amber-800">
+                Shrunk to fit the KB limit
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+        {message ? <p className="mt-3 text-sm text-slate-600">{message}</p> : null}
+      </div>
+
+      {/* Controls */}
+      <div className="space-y-5">
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-4 py-3.5 text-sm font-bold text-white hover:bg-emerald-800"
+          >
+            <ImagePlus className="h-4 w-4" aria-hidden="true" /> {photo ? "Change photo" : "Upload photo"}
+          </button>
+          <button
+            type="button"
+            onClick={() => cameraRef.current?.click()}
+            className="flex items-center justify-center gap-2 rounded-2xl border border-slate-300 px-4 py-3.5 text-sm font-bold text-slate-900 hover:bg-slate-50"
+          >
+            <Camera className="h-4 w-4" aria-hidden="true" /> Take selfie
+          </button>
+          <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
+          <input
+            ref={cameraRef}
+            type="file"
+            accept="image/*"
+            capture="user"
+            className="hidden"
+            onChange={(e) => onFile(e.target.files?.[0])}
+          />
+        </div>
+
+        <label className="block text-sm font-semibold">
+          What is the photo for?
+          <select
+            value={slug}
+            onChange={(e) => {
+              setSlug(e.target.value);
+              const p = findPreset(e.target.value);
+              if (p) setBackground(p.background);
+            }}
+            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal"
+          >
+            {PRESETS.map((p) => (
+              <option key={p.slug} value={p.slug}>
+                {p.shortName}
+              </option>
+            ))}
+            <option value={CUSTOM}>Custom size (enter your portal&apos;s rules)</option>
+          </select>
+        </label>
+
+        {slug === CUSTOM ? (
+          <div className="grid grid-cols-3 gap-2">
+            {(
+              [
+                ["width", "Width (px)"],
+                ["height", "Height (px)"],
+                ["maxKB", "Max size (KB)"],
+              ] as const
+            ).map(([k, label]) => (
+              <label key={k} className="block text-xs font-semibold">
+                {label}
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={k === "maxKB" ? 5 : 100}
+                  max={k === "maxKB" ? 5000 : 3000}
+                  value={custom[k]}
+                  onChange={(e) => setCustom({ ...custom, [k]: Math.max(1, Number(e.target.value) || 0) })}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-normal"
+                />
+              </label>
+            ))}
+          </div>
+        ) : null}
+
+        <fieldset>
+          <legend className="mb-1.5 text-sm font-semibold">Background</legend>
+          <div className="flex flex-wrap gap-2">
+            {(["white", "red", "blue", "original"] as Background[]).map((b) => (
+              <button
+                key={b}
+                type="button"
+                onClick={() => setBackground(b)}
+                aria-pressed={background === b}
+                className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold ${
+                  background === b ? "border-emerald-700 bg-emerald-50 text-emerald-900" : "border-slate-300"
+                }`}
+              >
+                <span
+                  className="h-4 w-4 rounded-full border border-slate-300"
+                  style={{
+                    background: b === "original" ? "linear-gradient(135deg,#94a3b8,#e2e8f0)" : BACKGROUNDS[b].hex,
+                  }}
+                />
+                {b === "original" ? "Keep original (free)" : BACKGROUNDS[b].label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="space-y-3 rounded-2xl bg-slate-50 p-4">
+          <label className="flex items-center gap-3 text-sm font-semibold">
+            <ZoomIn className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="w-20">Zoom</span>
+            <input
+              type="range"
+              min={0.6}
+              max={1.8}
+              step={0.02}
+              value={adjust.zoom}
+              onChange={(e) => setAdjust({ ...adjust, zoom: Number(e.target.value) })}
+              className="w-full accent-emerald-700"
+            />
+          </label>
+          <label className="flex items-center gap-3 text-sm font-semibold">
+            <Move className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="w-20">Left/right</span>
+            <input
+              type="range"
+              min={-0.4}
+              max={0.4}
+              step={0.01}
+              value={adjust.offsetX}
+              onChange={(e) => setAdjust({ ...adjust, offsetX: Number(e.target.value) })}
+              className="w-full accent-emerald-700"
+            />
+          </label>
+          <label className="flex items-center gap-3 text-sm font-semibold">
+            <Move className="h-4 w-4 shrink-0 rotate-90" aria-hidden="true" />
+            <span className="w-20">Up/down</span>
+            <input
+              type="range"
+              min={-0.4}
+              max={0.4}
+              step={0.01}
+              value={adjust.offsetY}
+              onChange={(e) => setAdjust({ ...adjust, offsetY: Number(e.target.value) })}
+              className="w-full accent-emerald-700"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => setAdjust({ zoom: 1, offsetX: 0, offsetY: 0 })}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Reset position
+          </button>
+        </div>
+
+        <button
+          type="button"
+          disabled={!result || busy}
+          onClick={download}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-4 text-base font-bold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Download className="h-5 w-5" aria-hidden="true" />
+          {paidFeature ? (unlocked ? "Download (paid)" : "Download · from ₦300") : "Download free"}
+        </button>
+        {!paidFeature ? (
+          <p className="text-xs text-slate-500">
+            Keeping your original background is free. Changing the background or making a print sheet costs ₦300.
+          </p>
+        ) : null}
+
+        {showPaywall ? (
+          <Paywall
+            onUnlocked={() => {
+              setUnlocked(true);
+              setShowPaywall(false);
+            }}
+          />
+        ) : null}
+
+        <p className="text-xs text-slate-500">
+          Requirements differ between portals and change over time. Always check the size and KB limit shown on your
+          portal&apos;s upload page, and use &quot;Custom size&quot; if it&apos;s different.
+        </p>
+      </div>
+    </div>
+  );
+}
