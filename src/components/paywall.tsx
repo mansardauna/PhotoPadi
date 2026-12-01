@@ -110,12 +110,12 @@ export function Paywall({ onUnlocked }: { onUnlocked: () => void }) {
   }
 
   return (
-    <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-5">
-      <div className="mb-3 flex items-center gap-2 font-bold text-emerald-900">
+    <div className="rounded-3xl border border-brand-200 bg-brand-50 p-5">
+      <div className="mb-3 flex items-center gap-2 font-bold text-brand-900">
         <Lock className="h-4 w-4" aria-hidden="true" /> Remove the watermark, download and unlock AI edits
       </div>
       {PUBLIC_KEY ? (
-        <label className="mb-3 block text-xs font-semibold text-emerald-900">
+        <label className="mb-3 block text-xs font-semibold text-brand-900">
           Email for your receipt
           <input
             type="email"
@@ -123,7 +123,7 @@ export function Paywall({ onUnlocked }: { onUnlocked: () => void }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="mt-1 w-full rounded-xl border border-emerald-200 bg-white px-3 py-2.5 text-sm font-normal text-slate-900 focus:border-emerald-600 focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-brand-200 bg-white px-3 py-2.5 text-sm font-normal text-slate-900 focus:border-brand-600 focus:outline-none"
           />
         </label>
       ) : null}
@@ -138,12 +138,12 @@ export function Paywall({ onUnlocked }: { onUnlocked: () => void }) {
               disabled={busy !== null}
               onClick={() => pay(id)}
               className={`rounded-2xl px-4 py-3 text-left transition disabled:opacity-60 ${
-                featured ? "bg-emerald-700 text-white hover:bg-emerald-800" : "border border-emerald-300 bg-white text-emerald-950 hover:bg-emerald-100"
+                featured ? "bg-brand-700 text-white hover:bg-brand-800" : "border border-brand-300 bg-white text-brand-950 hover:bg-brand-100"
               }`}
             >
               <div className="text-lg font-extrabold">₦{p.priceNaira}</div>
               <div className="text-sm font-semibold">{busy === id ? "Opening Paystack…" : p.label}</div>
-              <div className={`mt-0.5 text-xs ${featured ? "text-emerald-100" : "text-emerald-800"}`}>{p.note}</div>
+              <div className={`mt-0.5 text-xs ${featured ? "text-brand-100" : "text-brand-800"}`}>{p.note}</div>
             </button>
           );
         })}
@@ -156,7 +156,7 @@ export function Paywall({ onUnlocked }: { onUnlocked: () => void }) {
           {error}
         </p>
       ) : null}
-      <p className="mt-3 flex items-center gap-1.5 text-xs text-emerald-900/80">
+      <p className="mt-3 flex items-center gap-1.5 text-xs text-brand-900/80">
         <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Secure payment by Paystack: card, bank transfer or USSD.
       </p>
     </div>

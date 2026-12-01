@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Download, ImagePlus, Loader2, Move, RefreshCw, ZoomIn } from "lucide-react";
+import { BadgeCheck, Camera, Download, ImagePlus, Loader2, Move, RefreshCw, ShieldCheck, ZoomIn } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AiEditor } from "@/components/ai-editor";
 import { Checklist } from "@/components/checklist";
@@ -201,33 +201,50 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
   const busy = status === "loading" || status === "rendering";
 
   return (
-    <div className="grid gap-6 rounded-[28px] border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:grid-cols-[1fr_1.1fr]">
+    <div className="rounded-[2rem] border border-brand-100/80 bg-white p-3 shadow-[0_24px_70px_-42px_rgba(15,80,54,.36)] sm:p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#f7faf7] px-4 py-3.5 sm:px-5">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-800 text-white shadow-sm">
+            <BadgeCheck className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-sm font-extrabold text-slate-900">Your photo workspace</p>
+            <p className="mt-0.5 text-xs font-medium text-slate-500">A few quick steps to a portal-ready JPG</p>
+          </div>
+        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-100 bg-white px-3 py-1.5 text-xs font-bold text-brand-900">
+          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          Processed on your device
+        </span>
+      </div>
+      <div className="grid gap-6 rounded-[1.5rem] border border-slate-100 bg-white p-2 sm:p-3 lg:grid-cols-[1fr_1.1fr]">
       {/* Preview */}
-      <div>
-        <div className="relative flex aspect-[4/5] max-h-[65vh] w-full items-center justify-center overflow-hidden rounded-2xl bg-[repeating-conic-gradient(#f1f5f9_0%_25%,#fff_0%_50%)] bg-[length:24px_24px]">
+      <div className="p-1 sm:p-2">
+        <div className="relative flex aspect-[4/5] max-h-[65vh] w-full items-center justify-center overflow-hidden rounded-[1.35rem] bg-[repeating-conic-gradient(#eff5f1_0%_25%,#fff_0%_50%)] bg-[length:24px_24px] ring-1 ring-slate-100">
           {result ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={result.previewUrl}
               alt="Preview of your passport photo"
-              className="max-h-full max-w-full rounded-md shadow-lg"
+              className="max-h-full max-w-full rounded-lg shadow-xl transition duration-300 hover:scale-[1.015]"
             />
           ) : (
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="flex h-full w-full flex-col items-center justify-center p-8 text-center text-slate-600"
+              className="group flex h-full w-full flex-col items-center justify-center p-8 text-center text-slate-600 transition-colors hover:bg-white/50"
             >
-              <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-700 text-white">
+              <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-[1.35rem] bg-brand-800 text-white shadow-lg shadow-brand-900/15 transition duration-200 group-hover:-translate-y-1 group-hover:rotate-3">
                 <ImagePlus className="h-7 w-7" aria-hidden="true" />
               </span>
-              <span className="text-base font-bold text-slate-900">Tap to upload your photo</span>
-              <span className="mt-1 text-sm">or take a selfie below. Your preview appears here.</span>
+              <span className="text-base font-extrabold text-slate-900">Your photo goes here</span>
+              <span className="mt-1.5 max-w-[230px] text-sm leading-6">Upload a photo or take a selfie to see your preview.</span>
+              <span className="mt-5 rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-bold text-slate-600">JPG or PNG · processed privately</span>
             </button>
           )}
           {busy ? (
             <div className="absolute inset-0 flex items-center justify-center bg-white/60">
-              <Loader2 className="h-8 w-8 animate-spin text-emerald-700" aria-label="Processing" />
+              <Loader2 className="h-8 w-8 animate-spin text-brand-700" aria-label="Processing" />
             </div>
           ) : null}
         </div>
@@ -237,7 +254,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
               {result.width}×{result.height}px
             </span>
             {result.kb !== null ? (
-              <span className={`rounded-full px-3 py-1 font-semibold ${result.kb <= spec.maxKB ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-700"}`}>
+              <span className={`rounded-full px-3 py-1 font-semibold ${result.kb <= spec.maxKB ? "bg-brand-100 text-brand-800" : "bg-red-100 text-red-700"}`}>
                 {result.kb.toFixed(1)}KB (limit {spec.maxKB}KB)
               </span>
             ) : (
@@ -268,14 +285,14 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-4 py-3.5 text-sm font-bold text-white hover:bg-emerald-800"
+            className="flex items-center justify-center gap-2 rounded-2xl bg-brand-800 px-4 py-3.5 text-sm font-bold text-white shadow-md shadow-brand-900/10 transition duration-200 hover:-translate-y-0.5 hover:bg-brand-900 hover:shadow-lg"
           >
             <ImagePlus className="h-4 w-4" aria-hidden="true" /> {photo ? "Change photo" : "Upload photo"}
           </button>
           <button
             type="button"
             onClick={() => cameraRef.current?.click()}
-            className="flex items-center justify-center gap-2 rounded-2xl border border-slate-300 px-4 py-3.5 text-sm font-bold text-slate-900 hover:bg-slate-50"
+            className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-bold text-slate-800 transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:bg-brand-50/50"
           >
             <Camera className="h-4 w-4" aria-hidden="true" /> Take selfie
           </button>
@@ -334,7 +351,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
                 onClick={() => setBackground(b)}
                 aria-pressed={background === b}
                 className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold ${
-                  background === b ? "border-emerald-700 bg-emerald-50 text-emerald-900" : "border-slate-300"
+                  background === b ? "border-brand-700 bg-brand-50 text-brand-900" : "border-slate-300"
                 }`}
               >
                 <span
@@ -349,7 +366,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
           </div>
         </fieldset>
 
-        <div className="space-y-3 rounded-2xl bg-slate-50 p-4">
+        <div className="space-y-3 rounded-2xl border border-slate-100 bg-[#f8faf8] p-4">
           <label className="flex items-center gap-3 text-sm font-semibold">
             <ZoomIn className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="w-20">Zoom</span>
@@ -360,7 +377,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
               step={0.02}
               value={adjust.zoom}
               onChange={(e) => setAdjust({ ...adjust, zoom: Number(e.target.value) })}
-              className="w-full accent-emerald-700"
+              className="w-full accent-brand-700"
             />
           </label>
           <label className="flex items-center gap-3 text-sm font-semibold">
@@ -373,7 +390,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
               step={0.01}
               value={adjust.offsetX}
               onChange={(e) => setAdjust({ ...adjust, offsetX: Number(e.target.value) })}
-              className="w-full accent-emerald-700"
+              className="w-full accent-brand-700"
             />
           </label>
           <label className="flex items-center gap-3 text-sm font-semibold">
@@ -386,7 +403,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
               step={0.01}
               value={adjust.offsetY}
               onChange={(e) => setAdjust({ ...adjust, offsetY: Number(e.target.value) })}
-              className="w-full accent-emerald-700"
+              className="w-full accent-brand-700"
             />
           </label>
           <button
@@ -412,7 +429,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
           type="button"
           disabled={!result || busy}
           onClick={download}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-4 text-base font-bold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-950 px-5 py-4 text-base font-bold text-white shadow-lg shadow-slate-900/10 transition duration-200 hover:-translate-y-0.5 hover:bg-brand-950 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
         >
           <Download className="h-5 w-5" aria-hidden="true" />
           {paidFeature ? (unlocked ? "Download (paid)" : "Download · from ₦300") : "Download free"}
@@ -436,6 +453,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
           Requirements differ between portals and change over time. Always check the size and KB limit shown on your
           portal&apos;s upload page, and use &quot;Custom size&quot; if it&apos;s different.
         </p>
+      </div>
       </div>
     </div>
   );

@@ -30,10 +30,10 @@ export function FieldPicker({ value, onChange }: { value: string; onChange: (slu
               aria-pressed={active}
               onClick={() => onChange(p.slug)}
               className={`flex items-start gap-2 rounded-2xl border p-3 text-left transition ${
-                active ? "border-emerald-700 bg-emerald-50 ring-1 ring-emerald-700" : "border-slate-200 hover:border-slate-400"
+                active ? "border-brand-700 bg-brand-50 ring-1 ring-brand-700" : "border-slate-200 hover:border-slate-400"
               }`}
             >
-              <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${active ? "text-emerald-700" : "text-slate-500"}`} aria-hidden="true" />
+              <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${active ? "text-brand-700" : "text-slate-500"}`} aria-hidden="true" />
               <span>
                 <span className="block text-sm font-bold leading-tight">{p.shortName}</span>
                 <span className="mt-0.5 block text-[11px] text-slate-500">
@@ -48,7 +48,7 @@ export function FieldPicker({ value, onChange }: { value: string; onChange: (slu
           aria-pressed={value === CUSTOM}
           onClick={() => onChange(CUSTOM)}
           className={`flex items-start gap-2 rounded-2xl border p-3 text-left transition ${
-            value === CUSTOM ? "border-emerald-700 bg-emerald-50 ring-1 ring-emerald-700" : "border-slate-200 hover:border-slate-400"
+            value === CUSTOM ? "border-brand-700 bg-brand-50 ring-1 ring-brand-700" : "border-slate-200 hover:border-slate-400"
           }`}
         >
           <Settings2 className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
