@@ -3,6 +3,7 @@
 import { BadgeCheck, Camera, Download, ImagePlus, Loader2, Move, RefreshCw, ShieldCheck, ZoomIn } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AiEditor } from "@/components/ai-editor";
+import { CameraCapture } from "@/components/camera-capture";
 import { Checklist } from "@/components/checklist";
 import { CUSTOM, FieldPicker } from "@/components/field-picker";
 import { Paywall } from "@/components/paywall";
@@ -45,6 +46,12 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
   const [history, setHistory] = useState<LoadedPhoto[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const cameraFallback = useCallback(() => {
+    setCameraOpen(false);
+    cameraRef.current?.click();
+  }, []);
+  const closeCamera = useCallback(() => setCameraOpen(false), []);
   const renderId = useRef(0);
 
   const preset = slug === CUSTOM ? null : findPreset(slug) ?? PRESETS[0];
@@ -292,7 +299,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
           </button>
           <button
             type="button"
-            onClick={() => cameraRef.current?.click()}
+            onClick={() => setCameraOpen(true)}
             className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3.5 text-sm font-bold text-slate-800 transition hover:border-brand-200 hover:bg-brand-50/50"
           >
             <Camera className="h-4 w-4" aria-hidden="true" /> Take selfie
@@ -306,6 +313,16 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
             className="hidden"
             onChange={(e) => onFile(e.target.files?.[0])}
           />
+          {cameraOpen ? (
+            <CameraCapture
+              onCapture={(f) => {
+                setCameraOpen(false);
+                onFile(f);
+              }}
+              onClose={closeCamera}
+              onFallback={cameraFallback}
+            />
+          ) : null}
         </div>
 
         <FieldPicker
