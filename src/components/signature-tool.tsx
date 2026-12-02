@@ -48,9 +48,9 @@ export function SignatureTool() {
   }, [run]);
 
   return (
-    <div className="grid gap-6 rounded-[28px] border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:grid-cols-2">
+    <div className="grid gap-6 rounded-lg border border-slate-200 bg-white p-4 sm:p-6 lg:grid-cols-2">
       <div>
-        <div className="relative flex min-h-[220px] items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4">
+        <div className="relative flex min-h-[220px] items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4">
           {out ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={out.url} alt="Cleaned signature" className="max-h-56 max-w-full border border-slate-200 bg-white" />
@@ -61,16 +61,16 @@ export function SignatureTool() {
           )}
           {busy ? (
             <div className="absolute inset-0 flex items-center justify-center bg-white/60">
-              <Loader2 className="h-7 w-7 animate-spin text-emerald-700" aria-label="Processing" />
+              <Loader2 className="h-7 w-7 animate-spin text-blue-700" aria-label="Processing" />
             </div>
           ) : null}
         </div>
         {out ? (
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
-            <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold">
+            <span className="rounded-md bg-slate-100 px-3 py-1 font-semibold">
               {out.w}×{out.h}px
             </span>
-            <span className="rounded-full bg-emerald-100 px-3 py-1 font-semibold text-emerald-800">
+            <span className="rounded-md bg-blue-100 px-3 py-1 font-semibold text-blue-800">
               {out.kb.toFixed(1)}KB
             </span>
           </div>
@@ -82,7 +82,7 @@ export function SignatureTool() {
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-4 py-3.5 text-sm font-bold text-white hover:bg-emerald-800"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-3.5 text-sm font-medium text-white hover:bg-blue-800"
         >
           <ImagePlus className="h-4 w-4" aria-hidden="true" /> {file ? "Change signature photo" : "Upload signature photo"}
         </button>
@@ -99,7 +99,7 @@ export function SignatureTool() {
           <select
             value={sizeId}
             onChange={(e) => setSizeId(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal"
+            className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal"
           >
             {SIZES.map((s) => (
               <option key={s.id} value={s.id}>
@@ -125,7 +125,7 @@ export function SignatureTool() {
                   inputMode="numeric"
                   value={custom[k]}
                   onChange={(e) => setCustom({ ...custom, [k]: Math.max(1, Number(e.target.value) || 0) })}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-normal"
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-normal"
                 />
               </label>
             ))}
@@ -140,7 +140,7 @@ export function SignatureTool() {
             max={220}
             value={threshold}
             onChange={(e) => setThreshold(Number(e.target.value))}
-            className="mt-2 w-full accent-emerald-700"
+            className="mt-2 w-full accent-blue-700"
           />
           <span className="text-xs font-normal text-slate-500">
             Move right if parts of your signature are missing; left if you see grey smudges.
@@ -159,8 +159,8 @@ export function SignatureTool() {
                 type="button"
                 onClick={() => setInk(hex)}
                 aria-pressed={ink === hex}
-                className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold ${
-                  ink === hex ? "border-emerald-700 bg-emerald-50" : "border-slate-300"
+                className={`flex items-center gap-2 rounded-md border px-3.5 py-2 text-sm font-semibold ${
+                  ink === hex ? "border-blue-700 bg-blue-50" : "border-slate-300"
                 }`}
               >
                 <span className="h-4 w-4 rounded-full" style={{ background: hex }} />
@@ -174,7 +174,7 @@ export function SignatureTool() {
           type="button"
           disabled={!out || busy}
           onClick={() => out && downloadBlob(out.blob, `signature-${out.w}x${out.h}.jpg`)}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-4 text-base font-bold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-4 text-base font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Download className="h-5 w-5" aria-hidden="true" /> Download free
         </button>

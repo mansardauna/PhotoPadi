@@ -25,14 +25,14 @@ export function Checklist({
   const ready = checks && fails === 0 && warns === 0;
 
   return (
-    <section aria-live="polite" className="rounded-2xl border border-slate-200 bg-white p-4">
+    <section aria-live="polite" className="rounded-lg border border-slate-200 bg-white p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="text-sm font-bold">Requirement check · {fieldName}</h3>
+        <h3 className="text-sm font-medium">Requirement check · {fieldName}</h3>
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin text-slate-400" aria-label="Checking" />
         ) : checks ? (
           <span
-            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+            className={`rounded-md px-2.5 py-0.5 text-xs font-medium ${
               ready ? "bg-emerald-100 text-emerald-800" : fails ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"
             }`}
           >

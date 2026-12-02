@@ -201,16 +201,16 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
   const busy = status === "loading" || status === "rendering";
 
   return (
-    <div className="grid gap-6 rounded-[28px] border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:grid-cols-[1fr_1.1fr]">
+    <div className="grid gap-6 rounded-lg border border-slate-200 bg-white p-4 sm:p-6 lg:grid-cols-[1fr_1.1fr]">
       {/* Preview */}
       <div>
-        <div className="relative flex aspect-[4/5] max-h-[65vh] w-full items-center justify-center overflow-hidden rounded-2xl bg-[repeating-conic-gradient(#f1f5f9_0%_25%,#fff_0%_50%)] bg-[length:24px_24px]">
+        <div className="relative flex aspect-[4/5] max-h-[65vh] w-full items-center justify-center overflow-hidden rounded-lg bg-[repeating-conic-gradient(#f1f5f9_0%_25%,#fff_0%_50%)] bg-[length:24px_24px]">
           {result ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={result.previewUrl}
               alt="Preview of your passport photo"
-              className="max-h-full max-w-full rounded-md shadow-lg"
+              className="max-h-full max-w-full rounded-md"
             />
           ) : (
             <button
@@ -218,34 +218,34 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
               onClick={() => fileRef.current?.click()}
               className="flex h-full w-full flex-col items-center justify-center p-8 text-center text-slate-600"
             >
-              <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-700 text-white">
+              <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-blue-700 text-white">
                 <ImagePlus className="h-7 w-7" aria-hidden="true" />
               </span>
-              <span className="text-base font-bold text-slate-900">Tap to upload your photo</span>
+              <span className="text-base font-medium text-slate-900">Tap to upload your photo</span>
               <span className="mt-1 text-sm">or take a selfie below. Your preview appears here.</span>
             </button>
           )}
           {busy ? (
             <div className="absolute inset-0 flex items-center justify-center bg-white/60">
-              <Loader2 className="h-8 w-8 animate-spin text-emerald-700" aria-label="Processing" />
+              <Loader2 className="h-8 w-8 animate-spin text-blue-700" aria-label="Processing" />
             </div>
           ) : null}
         </div>
         {result ? (
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
-            <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold">
+            <span className="rounded-md bg-slate-100 px-3 py-1 font-semibold">
               {result.width}×{result.height}px
             </span>
             {result.kb !== null ? (
-              <span className={`rounded-full px-3 py-1 font-semibold ${result.kb <= spec.maxKB ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-700"}`}>
+              <span className={`rounded-md px-3 py-1 font-semibold ${result.kb <= spec.maxKB ? "bg-blue-100 text-blue-800" : "bg-red-100 text-red-700"}`}>
                 {result.kb.toFixed(1)}KB (limit {spec.maxKB}KB)
               </span>
             ) : (
-              <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold">4×6 inch print · 300dpi</span>
+              <span className="rounded-md bg-slate-100 px-3 py-1 font-semibold">4×6 inch print · 300dpi</span>
             )}
-            <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold">JPG</span>
+            <span className="rounded-md bg-slate-100 px-3 py-1 font-semibold">JPG</span>
             {result.resized ? (
-              <span className="rounded-full bg-amber-100 px-3 py-1 font-semibold text-amber-800">
+              <span className="rounded-md bg-amber-100 px-3 py-1 font-semibold text-amber-800">
                 Shrunk to fit the KB limit
               </span>
             ) : null}
@@ -268,14 +268,14 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-4 py-3.5 text-sm font-bold text-white hover:bg-emerald-800"
+            className="flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-3.5 text-sm font-medium text-white hover:bg-blue-800"
           >
             <ImagePlus className="h-4 w-4" aria-hidden="true" /> {photo ? "Change photo" : "Upload photo"}
           </button>
           <button
             type="button"
             onClick={() => cameraRef.current?.click()}
-            className="flex items-center justify-center gap-2 rounded-2xl border border-slate-300 px-4 py-3.5 text-sm font-bold text-slate-900 hover:bg-slate-50"
+            className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-3.5 text-sm font-medium text-slate-900 hover:bg-slate-50"
           >
             <Camera className="h-4 w-4" aria-hidden="true" /> Take selfie
           </button>
@@ -317,7 +317,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
                   max={k === "maxKB" ? 5000 : 3000}
                   value={custom[k]}
                   onChange={(e) => setCustom({ ...custom, [k]: Math.max(1, Number(e.target.value) || 0) })}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-normal"
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-normal"
                 />
               </label>
             ))}
@@ -333,8 +333,8 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
                 type="button"
                 onClick={() => setBackground(b)}
                 aria-pressed={background === b}
-                className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold ${
-                  background === b ? "border-emerald-700 bg-emerald-50 text-emerald-900" : "border-slate-300"
+                className={`flex items-center gap-2 rounded-md border px-3.5 py-2 text-sm font-semibold ${
+                  background === b ? "border-blue-700 bg-blue-50 text-blue-900" : "border-slate-300"
                 }`}
               >
                 <span
@@ -349,7 +349,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
           </div>
         </fieldset>
 
-        <div className="space-y-3 rounded-2xl bg-slate-50 p-4">
+        <div className="space-y-3 rounded-lg bg-slate-50 p-4">
           <label className="flex items-center gap-3 text-sm font-semibold">
             <ZoomIn className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="w-20">Zoom</span>
@@ -360,7 +360,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
               step={0.02}
               value={adjust.zoom}
               onChange={(e) => setAdjust({ ...adjust, zoom: Number(e.target.value) })}
-              className="w-full accent-emerald-700"
+              className="w-full accent-blue-700"
             />
           </label>
           <label className="flex items-center gap-3 text-sm font-semibold">
@@ -373,7 +373,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
               step={0.01}
               value={adjust.offsetX}
               onChange={(e) => setAdjust({ ...adjust, offsetX: Number(e.target.value) })}
-              className="w-full accent-emerald-700"
+              className="w-full accent-blue-700"
             />
           </label>
           <label className="flex items-center gap-3 text-sm font-semibold">
@@ -386,7 +386,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
               step={0.01}
               value={adjust.offsetY}
               onChange={(e) => setAdjust({ ...adjust, offsetY: Number(e.target.value) })}
-              className="w-full accent-emerald-700"
+              className="w-full accent-blue-700"
             />
           </label>
           <button
@@ -412,7 +412,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
           type="button"
           disabled={!result || busy}
           onClick={download}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-4 text-base font-bold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-4 text-base font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Download className="h-5 w-5" aria-hidden="true" />
           {paidFeature ? (unlocked ? "Download (paid)" : "Download · from ₦300") : "Download free"}

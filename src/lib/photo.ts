@@ -137,16 +137,105 @@ export async function ensureCutout(photo: LoadedPhoto): Promise<HTMLCanvasElemen
     const bottom = data[y1 * mw + x0] * (1 - tx) + data[y1 * mw + x1] * tx;
     return top * (1 - ty) + bottom * ty;
   };
+  // Pass 1: alpha for every pixel, and the average colour of the old background.
+  const alpha = new Float32Array(w * h);
+  const edge = new Uint8Array(w * h); // pixels in the soft transition of the low-res mask
+  let bgR = 0;
+  let bgG = 0;
+  let bgB = 0;
+  let bgN = 0;
   for (let y = 0; y < h; y++) {
     const my = Math.min(mh - 1, Math.max(0, ((y + 0.5) / h) * mh - 0.5));
     for (let x = 0; x < w; x++) {
       const mx = Math.min(mw - 1, Math.max(0, ((x + 0.5) / w) * mw - 0.5));
       let a = sampleMask(mx, my);
       if (invert) a = 1 - a;
-      // Sharpen the edge a little so the new background doesn't look hazy.
-      a = Math.min(1, Math.max(0, (a - 0.25) / 0.5));
-      img.data[(y * w + x) * 4 + 3] = Math.round(a * 255);
+      const i = y * w + x;
+      if (a > 0.03 && a < 0.997) edge[i] = 1;
+      // Tighten the edge so the new background doesn't look hazy.
+      a = Math.min(1, Math.max(0, (a - 0.35) / 0.45));
+      alpha[i] = a;
+      if (a < 0.02) {
+        bgR += img.data[i * 4];
+        bgG += img.data[i * 4 + 1];
+        bgB += img.data[i * 4 + 2];
+        bgN++;
+      }
     }
+  }
+  let plainBackground = false;
+  if (bgN) {
+    bgR /= bgN;
+    bgG /= bgN;
+    bgB /= bgN;
+    // How even is the old background? Only colour-key the edges when it is plain.
+    let varSum = 0;
+    let n = 0;
+    for (let i = 0; i < w * h; i += 7) {
+      if (alpha[i] < 0.02) {
+        const o = i * 4;
+        varSum += (img.data[o] - bgR) ** 2 + (img.data[o + 1] - bgG) ** 2 + (img.data[o + 2] - bgB) ** 2;
+        n++;
+      }
+    }
+    plainBackground = n > 0 && Math.sqrt(varSum / n) < 45;
+  }
+  // Refine the edge band: pixels that look like the old background become transparent.
+  if (plainBackground) {
+    for (let i = 0; i < w * h; i++) {
+      if (!edge[i] || alpha[i] === 0) continue;
+      const o = i * 4;
+      const d = Math.sqrt(
+        (img.data[o] - bgR) ** 2 + (img.data[o + 1] - bgG) ** 2 + (img.data[o + 2] - bgB) ** 2,
+      );
+      const keyed = Math.min(1, Math.max(0, (d - 30) / 70));
+      if (keyed < alpha[i]) alpha[i] = keyed;
+    }
+  }
+  // Smooth the alpha with a small box blur so the edge isn't stair-stepped.
+  {
+    const r = Math.max(1, Math.round(Math.max(w, h) / 900));
+    const tmp = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let sum = 0;
+        let n = 0;
+        for (let k = -r; k <= r; k++) {
+          const xx = x + k;
+          if (xx >= 0 && xx < w) {
+            sum += alpha[y * w + xx];
+            n++;
+          }
+        }
+        tmp[y * w + x] = sum / n;
+      }
+    }
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let sum = 0;
+        let n = 0;
+        for (let k = -r; k <= r; k++) {
+          const yy = y + k;
+          if (yy >= 0 && yy < h) {
+            sum += tmp[yy * w + x];
+            n++;
+          }
+        }
+        alpha[y * w + x] = sum / n;
+      }
+    }
+  }
+  // Pass 2: remove the old background's colour from soft edge pixels
+  // (pixel = a*person + (1-a)*background), so no coloured halo remains.
+  for (let i = 0; i < w * h; i++) {
+    const a = alpha[i];
+    const o = i * 4;
+    if (bgN && a > 0.05 && a < 0.98) {
+      img.data[o] = Math.min(255, Math.max(0, (img.data[o] - (1 - a) * bgR) / a));
+      img.data[o + 1] = Math.min(255, Math.max(0, (img.data[o + 1] - (1 - a) * bgG) / a));
+      img.data[o + 2] = Math.min(255, Math.max(0, (img.data[o + 2] - (1 - a) * bgB) / a));
+    }
+    img.data[o + 3] = Math.round(a * 255);
   }
   octx.putImageData(img, 0, 0);
   result.close();

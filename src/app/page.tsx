@@ -1,4 +1,16 @@
-import { Faq, HowItWorks, PresetLinks, Pricing, TrustBar } from "@/components/sections";
+import {
+  BeyondPanel,
+  Eyebrow,
+  Faq,
+  Heading,
+  HomeHero,
+  HowItWorks,
+  PhotoFeature,
+  PresetLinks,
+  Pricing,
+  StatsStrip,
+  WhoWeServe,
+} from "@/components/sections";
 import { PhotoTool } from "@/components/photo-tool";
 
 const faq = [
@@ -35,23 +47,21 @@ const faq = [
 export default function Home() {
   return (
     <>
-      <section className="border-b border-emerald-100 bg-gradient-to-b from-emerald-50 to-slate-50">
-        <div className="mx-auto max-w-6xl px-4 pb-10 pt-10 sm:pt-14">
-          <h1 className="max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-            Passport photo for any Nigerian portal, <span className="text-emerald-700">in one minute.</span>
-          </h1>
-          <p className="mt-4 max-w-2xl text-base text-slate-700 sm:text-lg">
-            Snap a selfie and pick where you&apos;ll use it. We crop it, change the background, check it against
-            the requirements and shrink it to the KB limit. Need a fix? Just tell the AI what to change.
-          </p>
-          <div className="mt-5">
-            <TrustBar />
+      <HomeHero />
+      <StatsStrip />
+      <PhotoFeature />
+      <section id="tool" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14">
+        <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <Eyebrow>Make yours now</Eyebrow>
+            <Heading>Your photo, portal-ready</Heading>
           </div>
+          <p className="max-w-sm text-sm text-slate-600">Free to try. Pay only when you want the clean download.</p>
         </div>
-      </section>
-      <section id="tool" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-8">
         <PhotoTool />
       </section>
+      <BeyondPanel />
+      <WhoWeServe />
       <HowItWorks />
       <PresetLinks />
       <Pricing />

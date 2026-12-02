@@ -87,11 +87,11 @@ export function AiEditor({
   }
 
   return (
-    <section className="rounded-2xl border border-violet-200 bg-violet-50/60 p-4">
-      <h3 className="mb-1 flex items-center gap-1.5 text-sm font-bold text-violet-950">
+    <section className="rounded-lg border border-slate-200 bg-white p-4">
+      <h3 className="mb-1 flex items-center gap-1.5 text-sm font-medium text-indigo-950">
         <Sparkles className="h-4 w-4" aria-hidden="true" /> Fix it with AI
       </h3>
-      <p className="mb-3 text-xs text-violet-900/80">
+      <p className="mb-3 text-xs text-indigo-900/80">
         Describe what to fix: lighting, shadows, clothing, head covering or colours. Your face stays exactly the same.
       </p>
       <div className="mb-2 flex flex-wrap gap-1.5">
@@ -100,7 +100,7 @@ export function AiEditor({
             key={s}
             type="button"
             onClick={() => setPrompt(s)}
-            className="rounded-full border border-violet-200 bg-white px-2.5 py-1 text-xs font-medium text-violet-900 hover:bg-violet-100"
+            className="rounded-md border border-indigo-200 bg-white px-2.5 py-1 text-xs font-medium text-indigo-900 hover:bg-indigo-100"
           >
             {s}
           </button>
@@ -116,14 +116,14 @@ export function AiEditor({
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
         placeholder="e.g. Make the light brighter and change my shirt to plain white"
-        className="w-full rounded-xl border border-violet-200 bg-white px-3 py-2 text-sm focus:border-violet-600 focus:outline-none"
+        className="w-full rounded-md border border-indigo-200 bg-white px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none"
       />
-      <label className="mt-2 flex items-start gap-2 text-xs text-violet-950">
+      <label className="mt-2 flex items-start gap-2 text-xs text-indigo-950">
         <input
           type="checkbox"
           checked={consent}
           onChange={(e) => setStoredConsent(e.target.checked)}
-          className="mt-0.5 h-4 w-4 accent-violet-700"
+          className="mt-0.5 h-4 w-4 accent-indigo-700"
         />
         I agree to send this photo to Google&apos;s AI to make the edit. PhotoPadi doesn&apos;t store it.
       </label>
@@ -132,7 +132,7 @@ export function AiEditor({
           type="button"
           onClick={apply}
           disabled={busy}
-          className="inline-flex items-center gap-2 rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-violet-800 disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-md bg-indigo-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-800 disabled:opacity-60"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Sparkles className="h-4 w-4" aria-hidden="true" />}
           {busy ? "Editing… (up to 20 seconds)" : "Apply AI edit"}
@@ -142,12 +142,12 @@ export function AiEditor({
             type="button"
             onClick={onUndo}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-white px-3 py-2.5 text-sm font-semibold text-violet-900"
+            className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-white px-3 py-2.5 text-sm font-semibold text-indigo-900"
           >
             <Undo2 className="h-4 w-4" aria-hidden="true" /> Undo AI edit
           </button>
         ) : null}
-        {remaining !== null ? <span className="text-xs text-violet-900">{remaining} AI edits left</span> : null}
+        {remaining !== null ? <span className="text-xs text-indigo-900">{remaining} AI edits left</span> : null}
       </div>
       {error ? (
         <p role="alert" className="mt-2 rounded-lg bg-white px-3 py-2 text-sm text-red-700">
