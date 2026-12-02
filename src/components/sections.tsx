@@ -153,6 +153,10 @@ export function PresetLinks({ exclude }: { exclude?: string }) {
           <div className="font-bold">Signature resizer (free)</div>
           <div className="mt-1 text-sm text-slate-600">White background, 300×100px, under 20KB</div>
         </Link>
+        <Link href="/reduce-image-size" className="interactive-card rounded-lg border border-slate-200/80 bg-white p-5">
+          <div className="font-bold">Image size reducer (free)</div>
+          <div className="mt-1 text-sm text-slate-600">Any image to 20KB, 50KB or any limit · JPG, PNG, WEBP</div>
+        </Link>
       </div>
     </section>
   );

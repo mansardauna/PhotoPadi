@@ -1,21 +1,25 @@
-// Prices in kobo (₦1 = 100 kobo). Shared by the client and the verify API.
+// Prices in kobo (₦1 = 100 kobo). Shared by the client and the server.
 export const PLANS = {
   single: {
     id: "single",
-    label: "One clean download",
+    label: "5 clean photos",
+    shortLabel: "5 photos",
     priceNaira: 300,
     amountKobo: 30000,
-    note: "Pay once, download this photo, signature or print sheet without the watermark.",
-    aiEdits: 3,
-    validHours: 24,
+    downloads: 5,
+    note: "Five downloads without the watermark: photos, signatures or print sheets. They never expire.",
+    aiEdits: 5,
+    validHours: 24 * 365,
   },
   daypass: {
     id: "daypass",
-    label: "24-hour pass",
+    label: "Daily access",
+    shortLabel: "Daily access",
     priceNaira: 500,
     amountKobo: 50000,
+    downloads: null,
     note: "Unlimited clean downloads for 24 hours. Great for families, cafés and retakes.",
-    aiEdits: 15,
+    aiEdits: 20,
     validHours: 24,
   },
 } as const;
@@ -23,4 +27,4 @@ export const PLANS = {
 export type PlanId = keyof typeof PLANS;
 
 export const planForAmount = (kobo: number): PlanId | null =>
-  kobo >= PLANS.daypass.amountKobo ? "daypass" : kobo >= PLANS.single.amountKobo ? "single" : null;
+  kobo === PLANS.daypass.amountKobo ? "daypass" : kobo === PLANS.single.amountKobo ? "single" : null;

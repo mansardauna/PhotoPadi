@@ -3,10 +3,10 @@
 import { Loader2, Sparkles, Undo2 } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { AI_SUGGESTIONS, blockedReason } from "@/lib/ai-guard";
-import { aiToken } from "@/lib/unlock";
+import { notifyAccessChanged, type Access } from "@/lib/access";
 
-const CONSENT_KEY = "photopadi.ai-consent.v1";
-const CONSENT_EVENT = "photopadi-ai-consent";
+const CONSENT_KEY = "photofit.ai-consent.v1";
+const CONSENT_EVENT = "photofit-ai-consent";
 
 function readConsent() {
   try {
@@ -35,12 +35,14 @@ function setStoredConsent(value: boolean) {
 }
 
 export function AiEditor({
+  access,
   getSource,
   onEdited,
   canUndo,
   onUndo,
   onNeedPayment,
 }: {
+  access: Access;
   getSource: () => string | null; // JPEG data URL of the current photo
   onEdited: (dataUrl: string) => Promise<void>;
   canUndo: boolean;
@@ -60,10 +62,13 @@ export function AiEditor({
     if (blocked) return setError(blocked);
     if (text.length < 3) return setError("Describe the change you want.");
     if (!consent) return setError("Please tick the box to allow the AI edit.");
-    const token = aiToken();
-    if (!token) {
+    if (access.mode === "accounts" && !access.signedIn) {
       onNeedPayment();
-      return setError("AI edits come with any payment: ₦300 includes 3 edits, the ₦500 pass includes 15.");
+      return setError("Sign in and buy a pack to use AI edits.");
+    }
+    if (access.mode !== "local" && access.aiCredits <= 0) {
+      onNeedPayment();
+      return setError("AI edits come with any payment: ₦300 includes 5 edits, daily access includes 20.");
     }
     const image = getSource();
     if (!image) return setError("Upload a photo first.");
@@ -72,11 +77,12 @@ export function AiEditor({
       const res = await fetch("/api/ai-edit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, prompt: text, image }),
+        body: JSON.stringify({ prompt: text, image }),
       });
       const data = (await res.json().catch(() => ({}))) as { image?: string; remaining?: number; error?: string };
       if (!res.ok || !data.image) throw new Error(data.error ?? "The AI edit failed. Please try again.");
       await onEdited(data.image);
+      notifyAccessChanged();
       setRemaining(data.remaining ?? null);
       setPrompt("");
     } catch (e) {
@@ -125,7 +131,7 @@ export function AiEditor({
           onChange={(e) => setStoredConsent(e.target.checked)}
           className="mt-0.5 h-4 w-4 accent-indigo-700"
         />
-        I agree to send this photo to Google&apos;s AI to make the edit. PhotoPadi doesn&apos;t store it.
+        I agree to send this photo to Google&apos;s AI to make the edit. PhotoFit doesn&apos;t store it.
       </label>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button

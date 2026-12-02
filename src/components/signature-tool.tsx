@@ -2,7 +2,7 @@
 
 import { BadgeCheck, Download, ImagePlus, Loader2, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { cleanSignature, downloadBlob, encodeToKB } from "@/lib/photo";
+import { OUTPUT_FORMATS, cleanSignature, downloadBlob, encodeToKB, extensionFor, type OutputFormat } from "@/lib/photo";
 
 const SIZES = [
   { id: "300x100", label: "300×100px · 20KB (common portal size)", width: 300, height: 100, maxKB: 20 },
@@ -16,6 +16,7 @@ export function SignatureTool() {
   const [custom, setCustom] = useState({ width: 300, height: 100, maxKB: 20 });
   const [threshold, setThreshold] = useState(140);
   const [ink, setInk] = useState("#111111");
+  const [format, setFormat] = useState<OutputFormat>("jpg");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [out, setOut] = useState<{ url: string; blob: Blob; kb: number; w: number; h: number } | null>(null);
@@ -29,7 +30,7 @@ export function SignatureTool() {
     setError("");
     try {
       const canvas = await cleanSignature(file, { threshold, width: size.width, height: size.height, ink });
-      const enc = await encodeToKB(canvas, size.maxKB);
+      const enc = await encodeToKB(canvas, size.maxKB, format);
       setOut((prev) => {
         if (prev) URL.revokeObjectURL(prev.url);
         return { url: URL.createObjectURL(enc.blob), blob: enc.blob, kb: enc.blob.size / 1024, w: enc.width, h: enc.height };
@@ -40,7 +41,7 @@ export function SignatureTool() {
     } finally {
       setBusy(false);
     }
-  }, [file, threshold, ink, size.width, size.height, size.maxKB]);
+  }, [file, threshold, ink, size.width, size.height, size.maxKB, format]);
 
   useEffect(() => {
     const t = setTimeout(run, 200);
@@ -81,7 +82,8 @@ export function SignatureTool() {
           )}
           {busy ? (
             <div className="absolute inset-0 flex items-center justify-center bg-white/60">
-              <Loader2 className="h-7 w-7 animate-spin text-brand-700" aria-label="Processing" />
+              <Loader2 className="h-7 w-7 animate-spin text-brand-700" aria-hidden="true" />
+              <span className="sr-only">Processing your signature…</span>
             </div>
           ) : null}
         </div>
@@ -95,7 +97,15 @@ export function SignatureTool() {
             </span>
           </div>
         ) : null}
-        {error ? <p className="mt-3 text-sm text-red-700">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="mt-3 text-sm text-red-700">
+            {error}
+          </p>
+        ) : (
+          <p aria-live="polite" className="sr-only">
+            {out ? `Signature ready: ${out.w}×${out.h}px, ${out.kb.toFixed(1)}KB.` : ""}
+          </p>
+        )}
       </div>
 
       <div className="space-y-5">
@@ -168,6 +178,30 @@ export function SignatureTool() {
         </label>
 
         <fieldset>
+          <legend className="mb-1.5 text-sm font-semibold">File type</legend>
+          <div className="grid grid-cols-4 gap-2">
+            {OUTPUT_FORMATS.map((f) => (
+              <label
+                key={f.id}
+                className={`cursor-pointer rounded-lg border px-2 py-2 text-center text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-200 ${
+                  format === f.id ? "border-brand-700 bg-brand-50 font-semibold text-brand-900" : "border-slate-300 hover:border-slate-400"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="signature-file-type"
+                  value={f.id}
+                  checked={format === f.id}
+                  onChange={() => setFormat(f.id)}
+                  className="sr-only"
+                />
+                .{f.label.toLowerCase()}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
           <legend className="mb-1.5 text-sm font-semibold">Ink colour</legend>
           <div className="flex gap-2">
             {[
@@ -193,7 +227,7 @@ export function SignatureTool() {
         <button
           type="button"
           disabled={!out || busy}
-          onClick={() => out && downloadBlob(out.blob, `signature-${out.w}x${out.h}.jpg`)}
+          onClick={() => out && downloadBlob(out.blob, `signature-${out.w}x${out.h}.${extensionFor(format, out.blob)}`)}
           className="flex w-full items-center justify-center gap-2 rounded-lg bg-slate-950 px-5 py-4 text-base font-bold text-white transition hover:bg-brand-950 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Download className="h-5 w-5" aria-hidden="true" /> Download free

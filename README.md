@@ -1,32 +1,45 @@
-# PhotoPadi
+# PhotoFit
 
-Passport photos and signatures for Nigerian portals (school portals, Post-UTME, NYSC, visas), made in the browser.
+Passport photos, signatures and an image size reducer for Nigerian portals (JAMB, WAEC, NECO, NYSC, Post-UTME, school portals, visas), made in the browser.
 
-- Face detection, background removal, cropping and KB compression all run **on the user's device** (MediaPipe + canvas). Photos are never uploaded.
-- Free: crop/resize/compress with the original background, and the signature cleaner.
-- Paid (Paystack): ₦300 one clean download, ₦500 24-hour pass. Unlocks white/red/blue backgrounds and the 4×6 print sheet (eight 35×45mm photos).
-- "Where will you use it?" picker with an on-device requirement check (one face, size in frame, centred, head straight, eyes open, neutral expression, light, sharpness, plain background, size and KB).
-- AI edits by prompt (Google Gemini image model): lighting, shadows, colours, clothing, head covering. Requests that would change the face, skin tone, age or identity are refused (`src/lib/ai-guard.ts`), and the model is instructed to keep identity unchanged. Needs payment (₦300 = 3 edits, ₦500 = 15), user consent, and is capped per payment and per day.
-- SEO: one landing page per preset (`src/lib/presets.ts`), FAQ schema, sitemap and robots.
+- Face detection, background removal, cropping and KB compression all run **on the user's device** (MediaPipe + canvas). Photos are never uploaded (except an AI edit the user asks for).
+- Download as **JPG, JPEG, PNG or WEBP**, always kept under the portal's KB limit.
+- Free: crop/resize/compress with the original background, the signature cleaner, and the general image reducer (`/reduce-image-size`, `/reduce-image-to-20kb` …).
+- Paid (Paystack): **₦300 = 5 clean photos** (never expire, 5 AI edits) and **₦500 = daily access** (unlimited for 24 hours, 20 AI edits). Unlocks white/red/blue backgrounds and the 4×6 print sheet.
+- **Accounts** (Supabase): sign in with a 6-digit email code or Google. Purchases, photos left, daily access and AI edits are stored server-side, so they work on every device the user signs in on. `/account` shows the balance and payments.
+- "Where will you use this photo?" dropdown (accessible listbox, Phosphor icons) with an on-device requirement check.
+- AI edits by prompt (Google Gemini image model): lighting, shadows, colours, clothing, head covering. Requests that would change the face, skin tone, age or identity are refused (`src/lib/ai-guard.ts`).
+- SEO: a landing page per preset (`src/lib/presets.ts`) and per reducer search (`src/lib/reduce-pages.ts`), WebApplication/FAQ/Breadcrumb/Organization JSON-LD, Open Graph image, sitemap and robots.
 
 ## Run locally
 
 ```bash
 npm install
-cp .env.example .env.local   # add Paystack test keys
+cp .env.example .env.local
 npm run dev
 ```
 
-Without Paystack keys, the pay buttons unlock directly in development so you can test.
+Without Supabase keys the app runs in a **local dev mode**: pay buttons unlock on this browser only, so you can test the flow. Production needs Supabase.
+
+## Supabase setup (accounts)
+
+1. Create a project at supabase.com. Copy the project URL, `anon` key and `service_role` key into `.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`). The service role key is server-only; never expose it.
+2. SQL Editor → run `supabase/schema.sql` (tables, row-level security and the `grant_purchase` / `consume_download` / `consume_ai` functions).
+3. Authentication → Email: keep Email enabled. In **Email Templates → Magic Link**, include `{{ .Token }}` so users get the 6-digit code, e.g. `Your PhotoFit code is {{ .Token }}`. Set up a custom SMTP sender for production.
+4. Authentication → Providers → Google: enable it with a Google OAuth client ID/secret. In Google Cloud, add `https://<project>.supabase.co/auth/v1/callback` as an authorised redirect URI.
+5. Authentication → URL Configuration: set Site URL to your domain and add `https://your-domain/auth/callback` (and `http://localhost:3000/auth/callback`) to Redirect URLs.
 
 ## Payments
 
-`NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` opens Paystack Popup; `/api/paystack/verify` checks the reference with `PAYSTACK_SECRET_KEY`, the amount and currency before unlocking. Unlocks are stored in the browser (localStorage). Because processing is client-side, this is a convenience lock, not DRM.
+`NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` opens Paystack Popup for the signed-in user's email. `/api/paystack/verify` checks the reference, amount and currency with `PAYSTACK_SECRET_KEY`, then records the purchase in Supabase (each reference can only be used once). Downloads call `/api/download`, which uses one credit (or none during daily access) atomically.
 
 ## AI edits
 
-Set `GEMINI_API_KEY` and `TOKEN_SECRET` (any random 32+ character string). After a verified payment the server issues a signed token; `/api/ai-edit` requires it. Usage counters are in memory on one server instance, so for production move them to a database (Supabase/Upstash) so the per-payment and daily caps hold across instances.
+Set `GEMINI_API_KEY`. `/api/ai-edit` needs a signed-in user with AI edits left and charges one only after a successful edit. `AI_DAILY_LIMIT` is an extra cost cap per server instance.
 
-## Add a portal page
+## Add a page
 
-Add an entry to `PRESETS` in `src/lib/presets.ts` (slug, size, KB limit, background, intro, tips, FAQ). The page, sitemap entry and footer link are generated automatically.
+- Portal preset: add to `PRESETS` in `src/lib/presets.ts`.
+- Reducer/converter search page: add to `REDUCE_PAGES` in `src/lib/reduce-pages.ts`.
+
+The page, sitemap entry and footer links are generated automatically.

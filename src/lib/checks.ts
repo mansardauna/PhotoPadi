@@ -117,7 +117,7 @@ export async function runChecks(input: CheckInput): Promise<Check[]> {
       id: "kb",
       label: "File size",
       status: input.kb <= input.maxKB ? "pass" : "fail",
-      detail: `${input.kb.toFixed(1)}KB (limit ${input.maxKB}KB), JPG`,
+      detail: `${input.kb.toFixed(1)}KB (limit ${input.maxKB}KB)`,
     });
   }
 

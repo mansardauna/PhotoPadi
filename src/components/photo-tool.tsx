@@ -12,6 +12,9 @@ import {
   encodeToKB,
   loadPhoto,
   loadPhotoFromUrl,
+  OUTPUT_FORMATS,
+  extensionFor,
+  type OutputFormat,
   printSheet,
   renderPhoto,
   watermark,
@@ -19,7 +22,7 @@ import {
   type LoadedPhoto,
 } from "@/lib/photo";
 import { BACKGROUNDS, PRESETS, findPreset, rulesFor, type Background } from "@/lib/presets";
-import { consume, getUnlock } from "@/lib/unlock";
+import { consumeDownload, useAccess } from "@/lib/access";
 
 type Result = { previewUrl: string; blob: Blob | null; kb: number | null; width: number; height: number; resized: boolean };
 
@@ -28,12 +31,14 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
   const [slug, setSlug] = useState(start.slug);
   const [custom, setCustom] = useState({ width: 413, height: 531, maxKB: 50 });
   const [background, setBackground] = useState<Background>(start.background);
+  const [format, setFormat] = useState<OutputFormat>("jpg");
   const [adjust, setAdjust] = useState<Adjust>({ zoom: 1, offsetX: 0, offsetY: 0 });
   const [photo, setPhoto] = useState<LoadedPhoto | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "rendering" | "ready" | "error">("idle");
   const [message, setMessage] = useState("");
   const [result, setResult] = useState<Result | null>(null);
-  const [unlocked, setUnlocked] = useState(false);
+  const { access } = useAccess();
+  const unlocked = access.canDownload;
   const [showPaywall, setShowPaywall] = useState(false);
   const [checks, setChecks] = useState<Check[] | null>(null);
   const [checking, setChecking] = useState(false);
@@ -49,16 +54,6 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
   const paidFeature = background !== "original" || spec.printSheet;
   const rules = rulesFor(preset);
 
-  useEffect(() => {
-    const sync = () => setUnlocked(getUnlock().canDownload);
-    sync();
-    window.addEventListener("photopadi-unlock", sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener("photopadi-unlock", sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
 
   const rerender = useCallback(async () => {
     if (!photo) return;
@@ -75,7 +70,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
       let width = finalCanvas.width;
       let height = finalCanvas.height;
       if (!spec.printSheet) {
-        const enc = await encodeToKB(finalCanvas, spec.maxKB);
+        const enc = await encodeToKB(finalCanvas, spec.maxKB, format);
         blob = enc.blob;
         kb = enc.blob.size / 1024;
         resized = enc.resized;
@@ -83,7 +78,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
         height = enc.height;
       }
       if (id !== renderId.current) return;
-      const locked = paidFeature && !getUnlock().canDownload;
+      const locked = paidFeature && !unlocked;
       const previewUrl = (locked ? watermark(finalCanvas) : finalCanvas).toDataURL("image/jpeg", 0.9);
       setResult({ previewUrl, blob, kb, width, height, resized });
       setStatus("ready");
@@ -108,12 +103,12 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
       setMessage(e instanceof Error ? e.message : "Something went wrong while processing your photo.");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- rules is derived from the preset slug
-  }, [photo, background, adjust, spec.width, spec.height, spec.maxKB, spec.printSheet, paidFeature, slug]);
+  }, [photo, background, adjust, spec.width, spec.height, spec.maxKB, spec.printSheet, paidFeature, slug, unlocked, format]);
 
   useEffect(() => {
     const t = setTimeout(rerender, 150);
     return () => clearTimeout(t);
-  }, [rerender, unlocked]);
+  }, [rerender]);
 
   async function onFile(file: File | undefined) {
     if (!file) return;
@@ -177,11 +172,11 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
 
   async function download() {
     if (!result) return;
-    if (paidFeature && !getUnlock().canDownload) {
+    if (paidFeature && !access.canDownload) {
       setShowPaywall(true);
       return;
     }
-    if (paidFeature && !consume()) {
+    if (paidFeature && !(await consumeDownload(access))) {
       setShowPaywall(true);
       return;
     }
@@ -190,10 +185,13 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
       const bg = background === "original" ? null : BACKGROUNDS[background].hex;
       const out = await renderPhoto(photo!, { width: spec.width, height: spec.height, background: bg, adjust });
       const sheet = printSheet(out);
-      const blob = await new Promise<Blob | null>((r) => sheet.toBlob(r, "image/jpeg", 0.95));
-      if (blob) downloadBlob(blob, `${name}-4x6.jpg`);
+      const sheetFormat: OutputFormat = format === "png" ? "png" : "jpg";
+      const blob = await new Promise<Blob | null>((r) =>
+        sheet.toBlob(r, sheetFormat === "png" ? "image/png" : "image/jpeg", 0.95),
+      );
+      if (blob) downloadBlob(blob, `${name}-4x6.${sheetFormat}`);
     } else if (result.blob) {
-      downloadBlob(result.blob, `${name}.jpg`);
+      downloadBlob(result.blob, `${name}.${extensionFor(format, result.blob)}`);
     }
     setShowPaywall(false);
   }
@@ -209,7 +207,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
           </span>
           <div>
             <p className="text-sm font-semibold text-slate-900">Your photo workspace</p>
-            <p className="mt-0.5 text-xs font-medium text-slate-500">A few quick steps to a portal-ready JPG</p>
+            <p className="mt-0.5 text-xs font-medium text-slate-500">A few quick steps to a portal-ready photo</p>
           </div>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-100 bg-white px-3 py-1.5 text-xs font-bold text-brand-900">
@@ -239,12 +237,13 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
               </span>
               <span className="text-base font-semibold text-slate-900">Your photo goes here</span>
               <span className="mt-1.5 max-w-[230px] text-sm leading-6">Upload a photo or take a selfie to see your preview.</span>
-              <span className="mt-5 rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-bold text-slate-600">JPG or PNG · processed privately</span>
+              <span className="mt-5 rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-bold text-slate-600">Any photo · processed privately</span>
             </button>
           )}
           {busy ? (
             <div className="absolute inset-0 flex items-center justify-center bg-white/60">
-              <Loader2 className="h-8 w-8 animate-spin text-brand-700" aria-label="Processing" />
+              <Loader2 className="h-8 w-8 animate-spin text-brand-700" aria-hidden="true" />
+              <span className="sr-only">Processing your photo…</span>
             </div>
           ) : null}
         </div>
@@ -260,7 +259,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
             ) : (
               <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold">4×6 inch print · 300dpi</span>
             )}
-            <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold">JPG</span>
+            <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold">{format.toUpperCase()}</span>
             {result.resized ? (
               <span className="rounded-full bg-amber-100 px-3 py-1 font-semibold text-amber-800">
                 Shrunk to fit the KB limit
@@ -268,7 +267,9 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
             ) : null}
           </div>
         ) : null}
-        {message ? <p className="mt-3 text-sm text-slate-600">{message}</p> : null}
+        <p aria-live="polite" role={status === "error" ? "alert" : undefined} className={message ? "mt-3 text-sm text-slate-600" : "sr-only"}>
+          {message || (status === "ready" && result ? `Photo ready: ${result.width}×${result.height}px${result.kb !== null ? `, ${result.kb.toFixed(1)}KB` : ""}.` : "")}
+        </p>
         <div className="mt-4">
           <Checklist
             checks={photo ? checks : null}
@@ -315,6 +316,31 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
             if (p) setBackground(p.background);
           }}
         />
+
+        <fieldset>
+          <legend className="mb-1.5 text-sm font-semibold text-slate-900">File type</legend>
+          <div className="grid grid-cols-4 gap-2">
+            {OUTPUT_FORMATS.map((f) => (
+              <label
+                key={f.id}
+                className={`cursor-pointer rounded-lg border px-2 py-2 text-center text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-200 ${
+                  format === f.id ? "border-brand-700 bg-brand-50 font-semibold text-brand-900" : "border-slate-300 hover:border-slate-400"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="file-type"
+                  value={f.id}
+                  checked={format === f.id}
+                  onChange={() => setFormat(f.id)}
+                  className="sr-only"
+                />
+                .{f.label.toLowerCase()}
+                <span className="block text-[11px] font-normal text-slate-500">{f.note}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
         {slug === CUSTOM ? (
           <div className="grid grid-cols-3 gap-2">
@@ -421,6 +447,7 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
             onEdited={applyAiResult}
             canUndo={history.length > 0}
             onUndo={undoAi}
+            access={access}
             onNeedPayment={() => setShowPaywall(true)}
           />
         ) : null}
@@ -432,18 +459,18 @@ export function PhotoTool({ initialSlug }: { initialSlug?: string }) {
           className="flex w-full items-center justify-center gap-2 rounded-lg bg-slate-950 px-5 py-4 text-base font-bold text-white transition hover:bg-brand-950 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Download className="h-5 w-5" aria-hidden="true" />
-          {paidFeature ? (unlocked ? "Download (paid)" : "Download · from ₦300") : "Download free"}
+          Download
         </button>
         {!paidFeature ? (
           <p className="text-xs text-slate-500">
-            Keeping your original background is free. Changing the background or making a print sheet costs ₦300.
+            Keeping your original background is free. A new background or print sheet needs a pack: ₦300 for 5 photos, or ₦500 for daily access.
           </p>
         ) : null}
 
         {showPaywall ? (
           <Paywall
+            access={access}
             onUnlocked={() => {
-              setUnlocked(true);
               setShowPaywall(false);
             }}
           />

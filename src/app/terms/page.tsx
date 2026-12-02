@@ -8,7 +8,7 @@ export default function TermsPage() {
     <article className="mx-auto max-w-3xl space-y-4 px-4 py-12 text-slate-700">
       <h1 className="text-3xl font-extrabold text-slate-900">Terms &amp; refunds</h1>
       <p>
-        PhotoPadi is an independent tool and is not affiliated with JAMB, NYSC, the Nigeria Immigration Service or any
+        PhotoFit is an independent tool and is not affiliated with JAMB, NYSC, the Nigeria Immigration Service or any
         school. Presets follow common requirements, but you are responsible for checking your portal&apos;s current
         rules before uploading.
       </p>

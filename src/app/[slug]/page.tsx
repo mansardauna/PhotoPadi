@@ -1,37 +1,55 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
+import { ToolJsonLd } from "@/components/json-ld";
 import { PhotoTool } from "@/components/photo-tool";
+import { ReduceTool } from "@/components/reduce-tool";
 import { Faq, PresetLinks, Pricing, TrustBar } from "@/components/sections";
 import { PRESETS, findPreset } from "@/lib/presets";
+import { REDUCE_PAGES, findReducePage, type ReducePage } from "@/lib/reduce-pages";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return PRESETS.map((p) => ({ slug: p.slug }));
+  return [...PRESETS, ...REDUCE_PAGES].map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
+  const page = findReducePage(slug);
+  if (page) {
+    return {
+      title: page.title,
+      description: page.description,
+      keywords: page.keywords,
+      alternates: { canonical: `/${page.slug}` },
+      openGraph: { title: page.title, description: page.description, url: `/${page.slug}` },
+    };
+  }
   const preset = findPreset(slug);
   if (!preset) return {};
   const title = `${preset.name}: make it online`;
+  const description = `${preset.intro.split(". ")[0]}. Free resize and KB reducer, or ₦300 for 5 clean photos with a new background. Your photo stays on your phone.`;
   return {
     title,
-    description: `${preset.intro.split(". ")[0]}. Free resize, or ₦300 for a clean background. Your photo stays on your phone.`,
+    description,
     keywords: preset.keywords,
     alternates: { canonical: `/${preset.slug}` },
-    openGraph: { title, url: `/${preset.slug}` },
+    openGraph: { title, description, url: `/${preset.slug}` },
   };
 }
 
 export default async function PresetPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const reducePage = findReducePage(slug);
+  if (reducePage) return <ReducePageView page={reducePage} />;
   const preset = findPreset(slug);
   if (!preset) notFound();
 
   return (
     <>
+      <ToolJsonLd name={preset.name} path={`/${preset.slug}`} description={preset.intro} />
       <section className="hero-shell relative isolate overflow-hidden border-b border-brand-100">
         <div className="hero-glow hero-glow-one" aria-hidden="true" />
         <div className="relative mx-auto max-w-7xl px-5 pb-10 pt-12 sm:px-8 sm:pb-12 sm:pt-16">
@@ -44,7 +62,7 @@ export default async function PresetPage({ params }: { params: Promise<{ slug: s
             </span>
             {!preset.printSheet ? <span className="rounded-full border border-white/80 bg-white/80 px-3 py-1.5">Up to {preset.maxKB}KB</span> : null}
             <span className="rounded-full border border-white/80 bg-white/80 px-3 py-1.5 capitalize">{preset.background} background</span>
-            <span className="rounded-full border border-white/80 bg-white/80 px-3 py-1.5">JPG</span>
+            <span className="rounded-full border border-white/80 bg-white/80 px-3 py-1.5">JPG, PNG or WEBP</span>
           </div>
           <div className="mt-5">
             <TrustBar />
@@ -76,5 +94,46 @@ export default async function PresetPage({ params }: { params: Promise<{ slug: s
       <Pricing />
       <PresetLinks exclude={preset.slug} />
     </>
+  );
+}
+
+function ReducePageView({ page }: { page: ReducePage }) {
+  return (
+    <>
+      <ToolJsonLd name={page.h1} path={`/${page.slug}`} description={page.description} free />
+      <section className="hero-shell relative isolate overflow-hidden border-b border-brand-100">
+        <div className="relative mx-auto max-w-7xl px-5 pb-10 pt-12 sm:px-8 sm:pb-12 sm:pt-16">
+          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-brand-700">Free image tool</p>
+          <h1 className="max-w-3xl text-3xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-5xl">{page.h1}</h1>
+          <p className="mt-4 max-w-2xl leading-7 text-slate-600">{page.intro}</p>
+          <div className="mt-5">
+            <TrustBar />
+          </div>
+        </div>
+      </section>
+      <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14" aria-label="Image reducer">
+        <ReduceTool defaultKB={page.defaultKB} defaultFormat={page.defaultFormat} />
+      </section>
+      <ReduceLinks exclude={page.slug} />
+      <Faq items={page.faq} />
+      <PresetLinks />
+    </>
+  );
+}
+
+function ReduceLinks({ exclude }: { exclude?: string }) {
+  return (
+    <nav aria-label="More free image tools" className="mx-auto max-w-7xl px-5 sm:px-8">
+      <h2 className="mb-4 text-lg font-semibold text-slate-950">More free image tools</h2>
+      <ul className="flex flex-wrap gap-2 text-sm">
+        {REDUCE_PAGES.filter((p) => p.slug !== exclude).map((p) => (
+          <li key={p.slug}>
+            <Link href={`/${p.slug}`} className="inline-block rounded-lg border border-slate-200 bg-white px-3 py-2 font-medium text-slate-700 hover:border-brand-400 hover:text-brand-900">
+              {p.h1}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

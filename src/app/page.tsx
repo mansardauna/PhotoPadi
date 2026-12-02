@@ -1,4 +1,5 @@
 import { Faq, HowItWorks, PresetLinks, Pricing, TrustBar } from "@/components/sections";
+import { ToolJsonLd } from "@/components/json-ld";
 import { PhotoTool } from "@/components/photo-tool";
 import { ArrowDown, ArrowRight, Check, Sparkles } from "lucide-react";
 import Image from "next/image";
@@ -19,7 +20,7 @@ const faq = [
   },
   {
     q: "What do I get for ₦300?",
-    a: "One clean download without the watermark, with the background changed to white, red or blue, or a print-ready sheet of eight passport photos, plus 3 AI edits. The ₦500 pass gives unlimited downloads and 15 AI edits for 24 hours.",
+    a: "Five clean downloads without the watermark (photos with a white, red or blue background, or print-ready sheets of eight passport photos) plus 5 AI edits. They never expire. Daily access is ₦500 for unlimited clean downloads and 20 AI edits for 24 hours.",
   },
   {
     q: "What does the AI edit do?",
@@ -30,6 +31,14 @@ const faq = [
     a: "After you pick where you'll use the photo, we check it automatically: one clear face, eyes open, head straight, neutral expression, good light, sharpness, plain background, size and KB limit. Anything that needs fixing is marked so you can fix it before you pay or upload.",
   },
   {
+    q: "Can I use what I paid for on another phone or laptop?",
+    a: "Yes. Sign in with your email (we send a 6-digit code) or Google before you pay. Your photos left, daily access and AI edits are saved to your account, so they work on any device you sign in on.",
+  },
+  {
+    q: "Can I change the file type?",
+    a: "Yes. Download as JPG (what most portals want), JPEG, PNG or WEBP. We still keep the file under your portal's KB limit.",
+  },
+  {
     q: "Can I wear my hijab?",
     a: "Religious head coverings are generally accepted as long as your full face is clearly visible, from forehead to chin. Check your portal's instructions to be sure.",
   },
@@ -38,6 +47,11 @@ const faq = [
 export default function Home() {
   return (
     <>
+      <ToolJsonLd
+        name="PhotoFit passport photo maker"
+        path="/"
+        description="Make a passport photograph for JAMB, WAEC, NECO, NYSC, Post-UTME, school portals and visas, with a white background, requirement check and KB reducer."
+      />
       <section className="hero-shell relative isolate overflow-hidden border-b border-brand-100">
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1.04fr_.96fr] lg:gap-16 lg:py-24">
           <div className="relative z-10">
@@ -75,7 +89,7 @@ export default function Home() {
               <div className="flex items-center justify-between px-1 pb-4">
                 <div>
                   <p className="text-sm font-semibold text-slate-900">Before and after</p>
-                  <p className="mt-0.5 text-xs text-slate-500">A real selfie, made portal-ready by PhotoPadi.</p>
+                  <p className="mt-0.5 text-xs text-slate-500">A real selfie, made portal-ready by PhotoFit.</p>
                 </div>
                 <span className="hidden whitespace-nowrap rounded-md bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-800 sm:inline">JPG · under 20KB</span>
               </div>

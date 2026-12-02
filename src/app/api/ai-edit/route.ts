@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { PLANS } from "@/lib/plans";
-import { verifyToken } from "@/lib/token";
+import { accountsEnabled } from "@/lib/supabase/config";
+import { currentUser, getEntitlements, supabaseAdmin } from "@/lib/supabase/server";
 import { blockedReason } from "@/lib/ai-guard";
 
 // Prompt-based photo edits with Google's Gemini image model.
-// Requires GEMINI_API_KEY and TOKEN_SECRET. Optional: GEMINI_IMAGE_MODEL, AI_DAILY_LIMIT.
+// Requires GEMINI_API_KEY and Supabase accounts. Optional: GEMINI_IMAGE_MODEL, AI_DAILY_LIMIT.
 
 export const maxDuration = 60;
 
@@ -12,9 +12,8 @@ const MODEL = process.env.GEMINI_IMAGE_MODEL ?? "gemini-2.5-flash-image";
 const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT ?? 300);
 const MAX_IMAGE_BYTES = 2_500_000;
 
-// Best-effort usage counters for one server instance.
-// For production, move these to a database (Supabase/Upstash) so limits hold across instances.
-const usage = new Map<string, number>();
+// Per-user AI credits live in Supabase. This daily counter is an extra cost cap
+// for one server instance.
 let day = new Date().toISOString().slice(0, 10);
 let todayCount = 0;
 
@@ -32,17 +31,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "AI editing is not set up yet." }, { status: 503 });
   }
 
-  let body: { token?: unknown; prompt?: unknown; image?: unknown };
+  // Who is asking? Paid AI credits are stored on the user's account.
+  const devBypass = !accountsEnabled && process.env.NODE_ENV === "development";
+  const user = accountsEnabled ? await currentUser() : null;
+  if (!devBypass && !user) {
+    return NextResponse.json({ error: "Please sign in to use AI edits." }, { status: 401 });
+  }
+
+  let body: { prompt?: unknown; image?: unknown };
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
-  const token = typeof body.token === "string" ? verifyToken(body.token) : null;
-  if (!token) {
-    return NextResponse.json({ error: "Please pay for a download first to use AI edits." }, { status: 401 });
-  }
-
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
   if (prompt.length < 3 || prompt.length > 300) {
     return NextResponse.json({ error: "Describe your edit in 3 to 300 characters." }, { status: 400 });
@@ -66,10 +67,11 @@ export async function POST(request: Request) {
   if (todayCount >= DAILY_LIMIT) {
     return NextResponse.json({ error: "AI edits are very busy today. Please try again tomorrow." }, { status: 429 });
   }
-  const used = usage.get(token.ref) ?? 0;
-  const quota = PLANS[token.plan].aiEdits;
-  if (used >= quota) {
-    return NextResponse.json({ error: `You've used all ${quota} AI edits for this payment.` }, { status: 429 });
+  if (user) {
+    const e = await getEntitlements(user.id);
+    if (e.aiCredits <= 0) {
+      return NextResponse.json({ error: "You have no AI edits left. Buy a pack to get more." }, { status: 402 });
+    }
   }
 
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
@@ -104,7 +106,12 @@ export async function POST(request: Request) {
     );
   }
 
-  usage.set(token.ref, used + 1);
   todayCount++;
-  return NextResponse.json({ image: `data:${mime};base64,${data}`, remaining: quota - used - 1 });
+  let remaining: number | null = null;
+  if (user) {
+    // Charge the credit only after a successful edit.
+    await supabaseAdmin().rpc("consume_ai", { p_user: user.id });
+    remaining = (await getEntitlements(user.id)).aiCredits;
+  }
+  return NextResponse.json({ image: `data:${mime};base64,${data}`, remaining });
 }

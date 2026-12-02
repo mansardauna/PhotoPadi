@@ -297,44 +297,74 @@ export async function renderPhoto(photo: LoadedPhoto, opts: RenderOptions) {
   return out;
 }
 
-function toBlob(c: HTMLCanvasElement, quality: number) {
+export type OutputFormat = "jpg" | "jpeg" | "png" | "webp";
+
+export const OUTPUT_FORMATS: { id: OutputFormat; label: string; note: string }[] = [
+  { id: "jpg", label: "JPG", note: "Most portals" },
+  { id: "jpeg", label: "JPEG", note: "Same as JPG, .jpeg name" },
+  { id: "png", label: "PNG", note: "Sharper, bigger file" },
+  { id: "webp", label: "WEBP", note: "Smallest file" },
+];
+
+const MIME: Record<OutputFormat, string> = {
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+};
+
+function toBlob(c: HTMLCanvasElement, quality: number, format: OutputFormat = "jpg") {
   return new Promise<Blob>((resolve, reject) =>
-    c.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not create the image."))), "image/jpeg", quality),
+    c.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not create the image."))), MIME[format], quality),
   );
 }
 
+function shrink(current: HTMLCanvasElement, factor: number) {
+  const smaller = makeCanvas(current.width * factor, current.height * factor);
+  const sctx = ctx2d(smaller);
+  sctx.imageSmoothingQuality = "high";
+  sctx.drawImage(current, 0, 0, smaller.width, smaller.height);
+  return smaller;
+}
+
 /**
- * Encode as JPEG at the best quality that fits under maxKB. If even the lowest
- * acceptable quality is too big, the image is shrunk step by step.
+ * Encode at the best quality that fits under maxKB. JPG/WEBP lower the quality
+ * first; PNG is lossless, so it can only get smaller by shrinking the image.
  */
-export async function encodeToKB(canvas: HTMLCanvasElement, maxKB: number) {
+export async function encodeToKB(canvas: HTMLCanvasElement, maxKB: number, format: OutputFormat = "jpg") {
   const limit = maxKB * 1024;
   let current = canvas;
-  for (let attempt = 0; attempt < 8; attempt++) {
-    let lo = 0.35;
-    let hi = 0.95;
-    let best: Blob | null = null;
-    const top = await toBlob(current, hi);
+  const lossy = format !== "png";
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const top = await toBlob(current, 0.95, format);
     if (top.size <= limit) return { blob: top, width: current.width, height: current.height, resized: attempt > 0 };
-    for (let i = 0; i < 7; i++) {
-      const mid = (lo + hi) / 2;
-      const b = await toBlob(current, mid);
-      if (b.size <= limit) {
-        best = b;
-        lo = mid;
-      } else {
-        hi = mid;
+    if (lossy) {
+      let lo = 0.35;
+      let hi = 0.95;
+      let best: Blob | null = null;
+      for (let i = 0; i < 7; i++) {
+        const mid = (lo + hi) / 2;
+        const b = await toBlob(current, mid, format);
+        if (b.size <= limit) {
+          best = b;
+          lo = mid;
+        } else {
+          hi = mid;
+        }
       }
+      if (best) return { blob: best, width: current.width, height: current.height, resized: attempt > 0 };
     }
-    if (best) return { blob: best, width: current.width, height: current.height, resized: attempt > 0 };
-    const smaller = makeCanvas(current.width * 0.85, current.height * 0.85);
-    const sctx = ctx2d(smaller);
-    sctx.imageSmoothingQuality = "high";
-    sctx.drawImage(current, 0, 0, smaller.width, smaller.height);
-    current = smaller;
+    current = shrink(current, lossy ? 0.85 : 0.8);
   }
-  const blob = await toBlob(current, 0.35);
+  const blob = await toBlob(current, 0.35, format);
   return { blob, width: current.width, height: current.height, resized: true };
+}
+
+/** The file extension that matches the blob that was actually produced. */
+export function extensionFor(format: OutputFormat, blob: Blob) {
+  // Some browsers can't write WEBP and silently return PNG.
+  if (format === "webp" && blob.type !== "image/webp") return "png";
+  return format;
 }
 
 /** Diagonal "PREVIEW" watermark for unpaid previews. */
@@ -351,8 +381,8 @@ export function watermark(source: HTMLCanvasElement) {
   ctx.strokeStyle = "rgba(0,0,0,0.35)";
   ctx.lineWidth = Math.max(1, c.width / 160);
   for (let i = -2; i <= 2; i++) {
-    ctx.strokeText("PhotoPadi PREVIEW", 0, i * c.height * 0.22);
-    ctx.fillText("PhotoPadi PREVIEW", 0, i * c.height * 0.22);
+    ctx.strokeText("PhotoFit PREVIEW", 0, i * c.height * 0.22);
+    ctx.fillText("PhotoFit PREVIEW", 0, i * c.height * 0.22);
   }
   ctx.restore();
   return c;

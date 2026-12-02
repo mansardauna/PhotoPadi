@@ -25,7 +25,7 @@ export function Checklist({
   const ready = checks && fails === 0 && warns === 0;
 
   return (
-    <section aria-live="polite" className="rounded-lg border border-slate-200 bg-white p-4">
+    <section aria-live="polite" aria-busy={loading} className="rounded-lg border border-slate-200 bg-white p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h3 className="text-sm font-bold">Requirement check · {fieldName}</h3>
         {loading ? (
@@ -46,6 +46,7 @@ export function Checklist({
             <li key={c.id} className="flex gap-2 text-sm">
               {ICON[c.status]}
               <span>
+                <span className="sr-only">{c.status === "pass" ? "Passed: " : c.status === "warn" ? "Check: " : "Fix: "}</span>
                 <span className="font-semibold">{c.label}</span>
                 <span className="text-slate-600"> · {c.detail}</span>
               </span>

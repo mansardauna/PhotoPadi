@@ -25,7 +25,7 @@ export const DEFAULT_RULES: Rules = {
 
 export type Preset = {
   slug: string;
-  icon: "school" | "exam" | "flag" | "nysc" | "plane" | "print" | "briefcase";
+  icon: "school" | "exam" | "flag" | "nysc" | "plane" | "print" | "briefcase" | "student";
   rules?: Partial<Rules>;
   name: string;
   shortName: string;
@@ -90,7 +90,7 @@ export const PRESETS: Preset[] = [
   },
   {
     slug: "post-utme-passport-photo",
-    icon: "exam",
+    icon: "student",
     name: "Post-UTME screening passport photo (under 50KB)",
     shortName: "Post-UTME · 50KB",
     width: 350,
@@ -109,6 +109,72 @@ export const PRESETS: Preset[] = [
       "Use a recent photo. Old or edited photos can get you disqualified at screening.",
     ],
     faq: commonFaq,
+  },
+  {
+    slug: "jamb-passport-photograph",
+    icon: "exam",
+    name: "JAMB passport photograph (UTME & Direct Entry)",
+    shortName: "JAMB · UTME / DE",
+    width: 413,
+    height: 531,
+    maxKB: 50,
+    background: "white",
+    keywords: [
+      "jamb passport photograph size",
+      "jamb passport photo requirements",
+      "jamb registration passport",
+      "utme passport photograph",
+      "jamb passport white background",
+    ],
+    intro:
+      "Your JAMB photo is captured at the CBT centre during registration, but you still need clear passport photographs: printed copies to take along, and digital copies for school forms and portals after JAMB. This makes a white-background 35×45 photo, as a small file or a print sheet.",
+    tips: [
+      "JAMB centres expect a recent photo with your face clearly visible, no glasses or caps.",
+      "Religious head coverings are allowed if your whole face shows.",
+      "Need printed copies? Choose 'Print sheet 35×45mm' and print at any business centre.",
+    ],
+    faq: [
+      {
+        q: "What size is a JAMB passport photograph?",
+        a: "A standard passport photograph is 35mm × 45mm with a plain white background. For digital uploads after JAMB, schools usually ask for a small JPG, often under 50KB. Always follow the exact size shown on the portal you're using.",
+      },
+      {
+        q: "Does JAMB accept photos I upload myself?",
+        a: "JAMB captures your photo at the CBT centre. Use this tool for the printed photos you take along and for school portals and forms that ask you to upload one.",
+      },
+      ...commonFaq,
+    ],
+  },
+  {
+    slug: "waec-neco-passport-photo",
+    icon: "student",
+    name: "WAEC and NECO passport photograph",
+    shortName: "WAEC / NECO",
+    width: 413,
+    height: 531,
+    maxKB: 50,
+    background: "white",
+    keywords: [
+      "waec passport photograph size",
+      "waec gce passport photo",
+      "neco passport photograph",
+      "waec registration passport white background",
+      "reduce passport photo for waec",
+    ],
+    intro:
+      "WAEC and NECO registration, including private candidates (GCE), need a clear, recent passport photograph on a white background. This makes a 35×45 passport photo as a small JPG, ready to upload or print.",
+    tips: [
+      "Use a recent photo: the same face will be checked on exam day.",
+      "No glasses, caps or heavy filters. Religious head coverings are fine if your whole face shows.",
+      "If your centre asks for printed copies, use the 'Print sheet 35×45mm' option.",
+    ],
+    faq: [
+      {
+        q: "What size passport photo does WAEC need?",
+        a: "A standard 35×45mm passport photograph on a white background. For online registration, a small JPG (often under 50KB) is usually accepted. Check the size your centre or portal shows.",
+      },
+      ...commonFaq,
+    ],
   },
   {
     slug: "red-background-passport-photo",

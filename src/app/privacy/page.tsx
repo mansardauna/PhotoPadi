@@ -8,7 +8,7 @@ export default function PrivacyPage() {
     <article className="mx-auto max-w-3xl space-y-4 px-4 py-12 text-slate-700">
       <h1 className="text-3xl font-extrabold text-slate-900">Privacy</h1>
       <p>
-        <strong>Your photos and signatures stay on your device.</strong> PhotoPadi processes images inside your web
+        <strong>Your photos and signatures stay on your device.</strong> PhotoFit processes images inside your web
         browser. We do not upload, see or store them.
       </p>
       <p>
@@ -18,7 +18,7 @@ export default function PrivacyPage() {
       <p>
         <strong>AI edits are optional.</strong> If you tick the consent box and apply an AI edit, a cropped copy of
         your photo and your instruction are sent to Google&apos;s Gemini API to make the edit. The edited photo comes
-        straight back to your browser. PhotoPadi does not store the photo or the edit. Google processes it under its
+        straight back to your browser. PhotoFit does not store the photo or the edit. Google processes it under its
         own API terms.
       </p>
       <p>
