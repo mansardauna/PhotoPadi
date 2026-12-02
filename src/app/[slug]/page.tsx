@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { PhotoTool } from "@/components/photo-tool";
-import { Faq, PageHero, PresetLinks, Pricing, TrustBar } from "@/components/sections";
+import { Faq, PresetLinks, Pricing, TrustBar } from "@/components/sections";
 import { PRESETS, findPreset } from "@/lib/presets";
 
 export const dynamicParams = false;
@@ -32,30 +32,37 @@ export default async function PresetPage({ params }: { params: Promise<{ slug: s
 
   return (
     <>
-      <PageHero title={preset.name} intro={preset.intro}>
-        <div className="mt-5 flex flex-wrap gap-2 text-xs font-medium text-slate-700">
-          <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1">
-            {preset.printSheet ? "4×6 inch print sheet" : `${preset.width}×${preset.height}px`}
-          </span>
-          {!preset.printSheet ? <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1">Up to {preset.maxKB}KB</span> : null}
-          <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 capitalize">{preset.background} background</span>
-          <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1">JPG</span>
+      <section className="hero-shell relative isolate overflow-hidden border-b border-brand-100">
+        <div className="hero-glow hero-glow-one" aria-hidden="true" />
+        <div className="relative mx-auto max-w-7xl px-5 pb-10 pt-12 sm:px-8 sm:pb-12 sm:pt-16">
+          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-brand-700">Made for your next application</p>
+          <h1 className="max-w-3xl text-3xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-5xl">{preset.name}</h1>
+          <p className="mt-4 max-w-2xl leading-7 text-slate-600">{preset.intro}</p>
+          <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
+            <span className="rounded-full border border-white/80 bg-white/80 px-3 py-1.5">
+              {preset.printSheet ? "4×6 inch print sheet" : `${preset.width}×${preset.height}px`}
+            </span>
+            {!preset.printSheet ? <span className="rounded-full border border-white/80 bg-white/80 px-3 py-1.5">Up to {preset.maxKB}KB</span> : null}
+            <span className="rounded-full border border-white/80 bg-white/80 px-3 py-1.5 capitalize">{preset.background} background</span>
+            <span className="rounded-full border border-white/80 bg-white/80 px-3 py-1.5">JPG</span>
+          </div>
+          <div className="mt-5">
+            <TrustBar />
+          </div>
         </div>
-        <div className="mt-5">
-          <TrustBar />
-        </div>
-      </PageHero>
+      </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-8">
+      <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
         <PhotoTool initialSlug={preset.slug} />
       </section>
 
-      <section className="mx-auto max-w-3xl px-4 py-8">
-        <h2 className="mb-4 text-2xl font-semibold tracking-tight text-slate-900">Tips for a photo that gets accepted</h2>
+      <section className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-700">A few helpful tips</p>
+        <h2 className="mb-6 text-2xl font-semibold tracking-tight text-slate-950">Tips for a photo that gets accepted</h2>
         <ul className="space-y-3">
           {preset.tips.map((t) => (
-            <li key={t} className="flex gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm">
-              <CheckCircle2 className="h-5 w-5 shrink-0 text-blue-700" aria-hidden="true" /> {t}
+            <li key={t} className="interactive-card flex gap-3 rounded-lg border border-slate-200/80 bg-white p-4 text-sm leading-6">
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" /> {t}
             </li>
           ))}
         </ul>

@@ -1,15 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
-import { Logo } from "@/components/logo";
+import { ArrowUpRight, Camera } from "lucide-react";
 import { PRESETS } from "@/lib/presets";
 import { SITE_NAME, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
 import "./globals.css";
 
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const display = Archivo({ subsets: ["latin"], variable: "--font-display", display: "swap", weight: ["700", "800", "900"] });
 
-export const viewport: Viewport = { themeColor: "#1d4ed8" };
+export const viewport: Viewport = { themeColor: "#123f61" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -25,103 +24,88 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/#portals", label: "Portals" },
-  { href: "/signature", label: "Signature" },
-  { href: "/#pricing", label: "Pricing" },
-  { href: "/#faq", label: "FAQ" },
-];
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-NG" className={`${sans.variable} ${display.variable}`}>
-      <body className="min-h-screen bg-white font-sans text-slate-900">
+    <html lang="en-NG" className={sans.variable} data-scroll-behavior="smooth">
+      <body className="min-h-screen bg-slate-50 font-sans text-slate-900">
         <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-            <Link href="/" aria-label="PhotoPadi home">
-              <Logo />
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
+            <Link href="/" className="group flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-800 text-white transition group-hover:-rotate-3">
+                <Camera className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span>
+                Photo<span className="text-brand-700">Padi</span>
+              </span>
             </Link>
-            <nav aria-label="Main" className="hidden items-center gap-7 text-sm text-slate-600 md:flex">
-              {NAV.map((n) => (
-                <Link key={n.href} href={n.href} className="transition-colors hover:text-slate-900">
-                  {n.label}
-                </Link>
-              ))}
-            </nav>
-            <div className="flex items-center gap-2">
-              <Link
-                href="/signature"
-                className="hidden rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 sm:inline md:hidden"
-              >
+            <nav aria-label="Main" className="flex items-center gap-1 text-sm font-semibold sm:gap-2">
+              <Link href="/#tool" className="hidden rounded-lg px-3 py-2 text-slate-600 transition hover:bg-brand-50 hover:text-brand-900 sm:inline-flex">
+                Photo
+              </Link>
+              <Link href="/signature" className="rounded-lg px-2 py-2 text-slate-600 transition hover:bg-brand-50 hover:text-brand-900 sm:px-3">
                 Signature
               </Link>
-              <Link
-                href="/#tool"
-                className="whitespace-nowrap rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-800"
-              >
-                Get started
+              <Link href="/passport-photo-print-sheet" className="hidden rounded-lg px-3 py-2 text-slate-600 transition hover:bg-brand-50 hover:text-brand-900 sm:inline">
+                Print sheet
               </Link>
-            </div>
+              <Link href="/#tool" className="ml-1 inline-flex items-center gap-1.5 rounded-lg bg-brand-800 px-2.5 py-2.5 text-xs font-bold text-white transition hover:bg-brand-900 sm:px-4 sm:text-sm">
+                Get started <ArrowUpRight className="hidden h-4 w-4 sm:block" aria-hidden="true" />
+              </Link>
+            </nav>
           </div>
         </header>
         <main>{children}</main>
-        <footer className="mt-10 bg-[#0B1E4A] text-white">
-          <div className="mx-auto max-w-6xl">
-            <div className="grid gap-10 px-4 py-12 text-sm sm:grid-cols-3">
-              <div>
-                <Logo light />
-                <p className="mt-4 max-w-xs text-blue-100/80">
-                  Passport photos and signatures for Nigerian portals. Basic tools run on your own device, and we never
-                  store your photo.
-                </p>
+        <footer className="mt-16 border-t border-brand-100 bg-white">
+          <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 text-sm sm:grid-cols-3 sm:px-8">
+            <div>
+              <div className="mb-3 text-base font-semibold">
+                Photo<span className="text-brand-700">Padi</span>
               </div>
-              <div>
-                <div className="mb-3 text-xs font-medium uppercase tracking-wider text-blue-300">
-                  Popular tools
-                </div>
-                <ul className="space-y-2 text-blue-100/80">
-                  {PRESETS.map((p) => (
-                    <li key={p.slug}>
-                      <Link href={`/${p.slug}`} className="hover:text-white">
-                        {p.shortName}
-                      </Link>
-                    </li>
-                  ))}
-                  <li>
-                    <Link href="/signature" className="hover:text-white">
-                      Signature resizer (free)
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-              <div>
-                <div className="mb-3 text-xs font-medium uppercase tracking-wider text-blue-300">Help</div>
-                <ul className="space-y-2 text-blue-100/80">
-                  <li>
-                    <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-white">
-                      {SUPPORT_EMAIL}
-                    </a>
-                  </li>
-                  <li>
-                    <Link href="/privacy" className="hover:text-white">
-                      Privacy
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/terms" className="hover:text-white">
-                      Terms &amp; refunds
-                    </Link>
-                  </li>
-                </ul>
-                <p className="mt-5 text-xs text-blue-200/60">
-                  PhotoPadi is an independent tool and is not affiliated with JAMB, NYSC, the Nigeria Immigration
-                  Service or any school.
-                </p>
-              </div>
+              <p className="text-slate-600">
+                Passport photos and signatures for Nigerian portals. Basic tools run on your own device, and we never
+                store your photo.
+              </p>
             </div>
-            <div className="border-t border-white/10 px-4 py-5 text-xs text-blue-200/60">
-              © {new Date().getFullYear()} PhotoPadi
+            <div>
+              <div className="mb-3 font-bold">Popular tools</div>
+              <ul className="space-y-2 text-slate-600">
+                {PRESETS.map((p) => (
+                  <li key={p.slug}>
+                    <Link href={`/${p.slug}`} className="hover:text-brand-700">
+                      {p.shortName}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link href="/signature" className="hover:text-brand-700">
+                    Signature resizer (free)
+                  </Link>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <div className="mb-3 font-bold">Help</div>
+              <ul className="space-y-2 text-slate-600">
+                <li>
+                  <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-brand-700">
+                    {SUPPORT_EMAIL}
+                  </a>
+                </li>
+                <li>
+                  <Link href="/privacy" className="hover:text-brand-700">
+                    Privacy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/terms" className="hover:text-brand-700">
+                    Terms &amp; refunds
+                  </Link>
+                </li>
+              </ul>
+              <p className="mt-4 text-xs text-slate-500">
+                PhotoPadi is an independent tool and is not affiliated with JAMB, NYSC, the Nigeria Immigration Service
+                or any school.
+              </p>
             </div>
           </div>
         </footer>

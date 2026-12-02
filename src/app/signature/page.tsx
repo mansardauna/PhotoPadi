@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SignatureTool } from "@/components/signature-tool";
-import { Faq, PageHero, PresetLinks, TrustBar } from "@/components/sections";
+import { Faq, PresetLinks, TrustBar } from "@/components/sections";
 
 export const metadata: Metadata = {
   title: "Resize signature for portal upload (free, under 20KB)",
@@ -28,19 +28,23 @@ const faq = [
 export default function SignaturePage() {
   return (
     <>
-      <PageHero
-        title={
-          <>
-            Signature resizer for portal uploads <span className="text-blue-700">(free)</span>
-          </>
-        }
-        intro="Photograph your signature on paper. We remove the grey paper and shadows, crop it, and resize it to the size and KB limit your portal asks for."
-      >
-        <div className="mt-5">
-          <TrustBar />
+      <section className="hero-shell relative isolate overflow-hidden border-b border-brand-100">
+        <div className="hero-glow hero-glow-one" aria-hidden="true" />
+        <div className="relative mx-auto max-w-7xl px-5 pb-10 pt-12 sm:px-8 sm:pb-12 sm:pt-16">
+          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-brand-700">Free portal helper</p>
+          <h1 className="max-w-3xl text-3xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-5xl">
+            Signature resizer for portal uploads <span className="text-brand-700">(free)</span>
+          </h1>
+          <p className="mt-4 max-w-2xl leading-7 text-slate-600">
+            Photograph your signature on paper. We remove the grey paper and shadows, crop it, and resize it to the
+            size and KB limit your portal asks for.
+          </p>
+          <div className="mt-5">
+            <TrustBar />
+          </div>
         </div>
-      </PageHero>
-      <section className="mx-auto max-w-6xl px-4 py-8">
+      </section>
+      <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
         <SignatureTool />
       </section>
       <Faq items={faq} />

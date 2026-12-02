@@ -4,7 +4,7 @@ import { AlertTriangle, CheckCircle2, Info, Loader2, XCircle } from "lucide-reac
 import type { Check } from "@/lib/checks";
 
 const ICON = {
-  pass: <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />,
+  pass: <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />,
   warn: <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />,
   fail: <XCircle className="h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />,
 };
@@ -27,13 +27,13 @@ export function Checklist({
   return (
     <section aria-live="polite" className="rounded-lg border border-slate-200 bg-white p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium">Requirement check · {fieldName}</h3>
+        <h3 className="text-sm font-bold">Requirement check · {fieldName}</h3>
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin text-slate-400" aria-label="Checking" />
         ) : checks ? (
           <span
-            className={`rounded-md px-2.5 py-0.5 text-xs font-medium ${
-              ready ? "bg-emerald-100 text-emerald-800" : fails ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"
+            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+              ready ? "bg-brand-100 text-brand-800" : fails ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"
             }`}
           >
             {ready ? "Ready to upload" : fails ? `${fails} to fix` : `${warns} to review`}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, ImagePlus, Loader2 } from "lucide-react";
+import { BadgeCheck, Download, ImagePlus, Loader2, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cleanSignature, downloadBlob, encodeToKB } from "@/lib/photo";
 
@@ -48,29 +48,49 @@ export function SignatureTool() {
   }, [run]);
 
   return (
-    <div className="grid gap-6 rounded-lg border border-slate-200 bg-white p-4 sm:p-6 lg:grid-cols-2">
-      <div>
-        <div className="relative flex min-h-[220px] items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4">
+    <div className="rounded-xl border border-brand-100/80 bg-white p-3 sm:p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#f7faf7] px-4 py-3.5 sm:px-5">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-800 text-white">
+            <BadgeCheck className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold text-slate-900">Your signature workspace</p>
+            <p className="mt-0.5 text-xs font-medium text-slate-500">Clean it up and make it portal-ready</p>
+          </div>
+        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-100 bg-white px-3 py-1.5 text-xs font-bold text-brand-900">
+          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          Free · processed on your device
+        </span>
+      </div>
+      <div className="grid gap-6 rounded-xl border border-slate-100 bg-white p-2 sm:p-3 lg:grid-cols-2">
+      <div className="p-1 sm:p-2">
+        <div className="relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-lg border border-slate-100 bg-[repeating-conic-gradient(#eff5f1_0%_25%,#fff_0%_50%)] bg-[length:24px_24px] p-4">
           {out ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={out.url} alt="Cleaned signature" className="max-h-56 max-w-full border border-slate-200 bg-white" />
+            <img src={out.url} alt="Cleaned signature" className="max-h-56 max-w-full rounded-lg border border-slate-200 bg-white" />
           ) : (
-            <p className="text-center text-sm text-slate-500">
-              Sign on clean white paper with a dark pen, take a photo, and upload it here.
-            </p>
+            <div className="max-w-xs text-center">
+              <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-white text-brand-800">
+                <ImagePlus className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <p className="font-semibold text-slate-900">Your clean signature starts here</p>
+              <p className="mt-1.5 text-sm leading-6 text-slate-500">Sign on white paper with a dark pen, then upload a photo.</p>
+            </div>
           )}
           {busy ? (
             <div className="absolute inset-0 flex items-center justify-center bg-white/60">
-              <Loader2 className="h-7 w-7 animate-spin text-blue-700" aria-label="Processing" />
+              <Loader2 className="h-7 w-7 animate-spin text-brand-700" aria-label="Processing" />
             </div>
           ) : null}
         </div>
         {out ? (
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
-            <span className="rounded-md bg-slate-100 px-3 py-1 font-semibold">
+            <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold">
               {out.w}×{out.h}px
             </span>
-            <span className="rounded-md bg-blue-100 px-3 py-1 font-semibold text-blue-800">
+            <span className="rounded-full bg-brand-100 px-3 py-1 font-semibold text-brand-800">
               {out.kb.toFixed(1)}KB
             </span>
           </div>
@@ -82,7 +102,7 @@ export function SignatureTool() {
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-3.5 text-sm font-medium text-white hover:bg-blue-800"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-800 px-4 py-3.5 text-sm font-bold text-white transition hover:bg-brand-900"
         >
           <ImagePlus className="h-4 w-4" aria-hidden="true" /> {file ? "Change signature photo" : "Upload signature photo"}
         </button>
@@ -99,7 +119,7 @@ export function SignatureTool() {
           <select
             value={sizeId}
             onChange={(e) => setSizeId(e.target.value)}
-            className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal"
+            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal"
           >
             {SIZES.map((s) => (
               <option key={s.id} value={s.id}>
@@ -125,7 +145,7 @@ export function SignatureTool() {
                   inputMode="numeric"
                   value={custom[k]}
                   onChange={(e) => setCustom({ ...custom, [k]: Math.max(1, Number(e.target.value) || 0) })}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-normal"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal"
                 />
               </label>
             ))}
@@ -140,7 +160,7 @@ export function SignatureTool() {
             max={220}
             value={threshold}
             onChange={(e) => setThreshold(Number(e.target.value))}
-            className="mt-2 w-full accent-blue-700"
+            className="mt-2 w-full accent-brand-700"
           />
           <span className="text-xs font-normal text-slate-500">
             Move right if parts of your signature are missing; left if you see grey smudges.
@@ -159,8 +179,8 @@ export function SignatureTool() {
                 type="button"
                 onClick={() => setInk(hex)}
                 aria-pressed={ink === hex}
-                className={`flex items-center gap-2 rounded-md border px-3.5 py-2 text-sm font-semibold ${
-                  ink === hex ? "border-blue-700 bg-blue-50" : "border-slate-300"
+                className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold ${
+                  ink === hex ? "border-brand-700 bg-brand-50" : "border-slate-300"
                 }`}
               >
                 <span className="h-4 w-4 rounded-full" style={{ background: hex }} />
@@ -174,10 +194,11 @@ export function SignatureTool() {
           type="button"
           disabled={!out || busy}
           onClick={() => out && downloadBlob(out.blob, `signature-${out.w}x${out.h}.jpg`)}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-4 text-base font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-slate-950 px-5 py-4 text-base font-bold text-white transition hover:bg-brand-950 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Download className="h-5 w-5" aria-hidden="true" /> Download free
         </button>
+      </div>
       </div>
     </div>
   );

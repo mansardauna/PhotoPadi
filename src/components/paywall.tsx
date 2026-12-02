@@ -110,12 +110,12 @@ export function Paywall({ onUnlocked }: { onUnlocked: () => void }) {
   }
 
   return (
-    <div className="rounded-lg border border-blue-200 bg-blue-50 p-5">
-      <div className="mb-3 flex items-center gap-2 font-medium text-blue-900">
+    <div className="rounded-xl border border-brand-200 bg-brand-50 p-5">
+      <div className="mb-3 flex items-center gap-2 font-bold text-brand-900">
         <Lock className="h-4 w-4" aria-hidden="true" /> Remove the watermark, download and unlock AI edits
       </div>
       {PUBLIC_KEY ? (
-        <label className="mb-3 block text-xs font-semibold text-blue-900">
+        <label className="mb-3 block text-xs font-semibold text-brand-900">
           Email for your receipt
           <input
             type="email"
@@ -123,7 +123,7 @@ export function Paywall({ onUnlocked }: { onUnlocked: () => void }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="mt-1 w-full rounded-md border border-blue-200 bg-white px-3 py-2.5 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-brand-200 bg-white px-3 py-2.5 text-sm font-normal text-slate-900 focus:border-brand-600 focus:outline-none"
           />
         </label>
       ) : null}
@@ -138,12 +138,12 @@ export function Paywall({ onUnlocked }: { onUnlocked: () => void }) {
               disabled={busy !== null}
               onClick={() => pay(id)}
               className={`rounded-lg px-4 py-3 text-left transition disabled:opacity-60 ${
-                featured ? "bg-blue-700 text-white hover:bg-blue-800" : "border border-blue-300 bg-white text-blue-950 hover:bg-blue-100"
+                featured ? "bg-brand-700 text-white hover:bg-brand-800" : "border border-brand-300 bg-white text-brand-950 hover:bg-brand-100"
               }`}
             >
               <div className="text-lg font-semibold">₦{p.priceNaira}</div>
               <div className="text-sm font-semibold">{busy === id ? "Opening Paystack…" : p.label}</div>
-              <div className={`mt-0.5 text-xs ${featured ? "text-blue-100" : "text-blue-800"}`}>{p.note}</div>
+              <div className={`mt-0.5 text-xs ${featured ? "text-brand-100" : "text-brand-800"}`}>{p.note}</div>
             </button>
           );
         })}
@@ -152,11 +152,11 @@ export function Paywall({ onUnlocked }: { onUnlocked: () => void }) {
         <p className="mt-2 text-xs text-amber-800">Dev mode: no Paystack key set, so buttons unlock for testing.</p>
       ) : null}
       {error ? (
-        <p role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
         </p>
       ) : null}
-      <p className="mt-3 flex items-center gap-1.5 text-xs text-blue-900/80">
+      <p className="mt-3 flex items-center gap-1.5 text-xs text-brand-900/80">
         <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Secure payment by Paystack: card, bank transfer or USSD.
       </p>
     </div>

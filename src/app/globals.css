@@ -4,13 +4,40 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
 }
 
 body {
   -webkit-font-smoothing: antialiased;
+  background-color: #f7fbfe;
 }
 
 :focus-visible {
-  outline: 2px solid #1d4ed8;
+  outline: 2px solid #137fc3;
   outline-offset: 2px;
+}
+
+::selection {
+  color: #123f61;
+  background: #c3e3ff;
+}
+
+/* Quiet, flat hero background */
+.hero-shell {
+  background: linear-gradient(180deg, #f8fcff 0%, #eef6fc 100%);
+}
+
+/* Cards: a border change on hover, no lift or glow */
+.interactive-card {
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.interactive-card:hover {
+  border-color: #95d1ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
 }
