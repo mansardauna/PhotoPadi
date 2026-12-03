@@ -29,7 +29,7 @@ export default async function LoginPage({
       </p>
       <div className="mt-8 rounded-xl border border-slate-200 bg-white p-6">
         {accountsEnabled ? (
-          <LoginForm next={safeNext} googleError={error === "google"} />
+          <LoginForm next={safeNext} errorCode={error} />
         ) : (
           <p className="text-sm text-slate-600">Accounts aren&apos;t set up yet. Please check back soon.</p>
         )}

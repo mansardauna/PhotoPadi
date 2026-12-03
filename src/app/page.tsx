@@ -32,7 +32,7 @@ const faq = [
   },
   {
     q: "Can I use what I paid for on another phone or laptop?",
-    a: "Yes. Sign in with your email (we send a 6-digit code) or Google before you pay. Your photos left, daily access and AI edits are saved to your account, so they work on any device you sign in on.",
+    a: "Yes. Sign in with your email (we send you a code) or Google before you pay. Your photos left, daily access and AI edits are saved to your account, so they work on any device you sign in on.",
   },
   {
     q: "Can I change the file type?",

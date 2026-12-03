@@ -2,37 +2,61 @@
 
 import { ArrowLeft, EnvelopeSimple, GoogleLogo, SpinnerGap } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
-export function LoginForm({ next, googleError }: { next: string; googleError: boolean }) {
+const ERRORS: Record<string, string> = {
+  google: "Google sign-in didn't finish. Please try again.",
+  link: "That sign-in link has expired or was already used, or it was opened in a different browser. Enter the code from the email instead, or send a new email.",
+};
+
+export function LoginForm({ next, errorCode }: { next: string; errorCode?: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(googleError ? "Google sign-in didn't finish. Please try again." : "");
+  const [error, setError] = useState(errorCode ? ERRORS[errorCode] ?? "" : "");
   const [info, setInfo] = useState("");
+  const [cooldown, setCooldown] = useState(0);
 
-  async function sendCode(e: React.FormEvent) {
-    e.preventDefault();
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
+
+  const callback = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+
+  async function sendCode(e?: React.FormEvent) {
+    e?.preventDefault();
     setError("");
     if (!/^\S+@\S+\.\S+$/.test(email)) return setError("Enter a valid email address.");
     setBusy(true);
-    const { error } = await supabaseBrowser().auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    const { error } = await supabaseBrowser().auth.signInWithOtp({
+      email: email.trim().toLowerCase(),
+      options: { shouldCreateUser: true, emailRedirectTo: callback() },
+    });
     setBusy(false);
-    if (error) return setError(error.message);
+    if (error) {
+      if (error.status === 429 || /rate limit|security purposes/i.test(error.message)) {
+        setCooldown(60);
+        return setError("Too many emails sent. Please wait a minute and try again.");
+      }
+      return setError(error.message);
+    }
     setStep("code");
-    setInfo(`We sent a 6-digit code to ${email}. It may take a minute; check your spam folder too.`);
+    setCooldown(60);
+    setInfo(`We emailed ${email}. Enter the code from the email, or tap the sign-in link in it. It may take a minute, so check Spam too.`);
   }
 
   async function verify(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     const token = code.replace(/\D/g, "");
-    if (token.length !== 6) return setError("Enter the 6-digit code from your email.");
+    if (token.length < 6 || token.length > 10) return setError("Enter the code from your email.");
     setBusy(true);
-    const { error } = await supabaseBrowser().auth.verifyOtp({ email, token, type: "email" });
+    const { error } = await supabaseBrowser().auth.verifyOtp({ email: email.trim().toLowerCase(), token, type: "email" });
     setBusy(false);
     if (error) return setError("That code didn't work. Check it, or send a new one.");
     router.replace(next);
@@ -44,7 +68,7 @@ export function LoginForm({ next, googleError }: { next: string; googleError: bo
     setBusy(true);
     const { error } = await supabaseBrowser().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+      options: { redirectTo: callback() },
     });
     if (error) {
       setBusy(false);
@@ -96,7 +120,7 @@ export function LoginForm({ next, googleError }: { next: string; googleError: bo
       ) : (
         <form onSubmit={verify} className="space-y-3" noValidate>
           <label htmlFor="login-code" className="block text-sm font-semibold text-slate-900">
-            6-digit code
+            Code from the email
           </label>
           <input
             id="login-code"
@@ -104,12 +128,12 @@ export function LoginForm({ next, googleError }: { next: string; googleError: bo
             inputMode="numeric"
             autoComplete="one-time-code"
             pattern="[0-9]*"
-            maxLength={6}
+            maxLength={10}
             required
             value={code}
             onChange={(e) => setCode(e.target.value)}
             aria-describedby="login-info"
-            className="w-full rounded-lg border border-slate-300 px-3 py-3 text-center text-2xl tracking-[0.5em] focus:border-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-200"
+            className="w-full rounded-lg border border-slate-300 px-3 py-3 text-center text-2xl tracking-[0.35em] focus:border-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-200"
           />
           <button
             type="submit"
@@ -118,6 +142,14 @@ export function LoginForm({ next, googleError }: { next: string; googleError: bo
           >
             {busy ? <SpinnerGap size={18} className="animate-spin" aria-hidden="true" /> : null}
             Sign in
+          </button>
+          <button
+            type="button"
+            onClick={() => sendCode()}
+            disabled={busy || cooldown > 0}
+            className="block text-sm font-medium text-brand-800 hover:underline disabled:text-slate-400 disabled:no-underline"
+          >
+            {cooldown > 0 ? `Send a new email in ${cooldown}s` : "Send a new email"}
           </button>
           <button
             type="button"
