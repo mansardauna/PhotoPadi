@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ad-slot";
 import { Faq, HowItWorks, PresetLinks, Pricing, TrustBar } from "@/components/sections";
 import { ToolJsonLd } from "@/components/json-ld";
 import { PhotoTool } from "@/components/photo-tool";
@@ -149,10 +150,12 @@ export default function Home() {
         </div>
         <PhotoTool />
       </section>
+      <AdSlot kind="native" className="px-5 pb-6 sm:px-8" />
       <HowItWorks />
       <PresetLinks />
       <Pricing />
       <Faq items={faq} />
+      <AdSlot kind="banner" className="py-6" />
     </>
   );
 }

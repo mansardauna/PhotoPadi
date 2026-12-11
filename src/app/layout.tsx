@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
 import { ArrowUpRight, Camera } from "lucide-react";
 import { AccountLink } from "@/components/account-link";
+import { SponsoredLink } from "@/components/ad-slot";
 import { JsonLd } from "@/components/json-ld";
 import { REDUCE_PAGES } from "@/lib/reduce-pages";
 import { PRESETS } from "@/lib/presets";
@@ -149,6 +150,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <Link href="/terms" className="hover:text-brand-700">
                     Terms &amp; refunds
                   </Link>
+                </li>
+                <li>
+                  <SponsoredLink className="hover:text-brand-700" />
                 </li>
               </ul>
               <p className="mt-4 text-xs text-slate-500">

@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ad-slot";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -73,6 +74,7 @@ export default async function PresetPage({ params }: { params: Promise<{ slug: s
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
         <PhotoTool initialSlug={preset.slug} />
       </section>
+      <AdSlot kind="native" className="px-5 pb-6 sm:px-8" />
 
       <section className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-700">A few helpful tips</p>
@@ -91,6 +93,7 @@ export default async function PresetPage({ params }: { params: Promise<{ slug: s
       </section>
 
       <Faq items={preset.faq} />
+      <AdSlot kind="banner" className="py-6" />
       <Pricing />
       <PresetLinks exclude={preset.slug} />
     </>
@@ -114,8 +117,10 @@ function ReducePageView({ page }: { page: ReducePage }) {
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14" aria-label="Image reducer">
         <ReduceTool defaultKB={page.defaultKB} defaultFormat={page.defaultFormat} />
       </section>
+      <AdSlot kind="native" className="px-5 pb-6 sm:px-8" />
       <ReduceLinks exclude={page.slug} />
       <Faq items={page.faq} />
+      <AdSlot kind="banner" className="py-6" />
       <PresetLinks />
     </>
   );

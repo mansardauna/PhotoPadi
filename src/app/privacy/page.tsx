@@ -25,6 +25,12 @@ export default function PrivacyPage() {
         When you pay, Paystack processes the payment and receives your email address and payment details under its own
         privacy policy. We only receive the payment reference to confirm it was successful.
       </p>
+      <p>
+        <strong>Ads.</strong> Free visitors see a few ads from an advertising network. Ads run inside a sealed frame
+        that cannot read this page, your photo or your account. The ad network may use cookies and see your IP address
+        and browser details to show and count ads, under its own privacy policy. Signed-in users who have paid see no
+        ads.
+      </p>
       <p>Questions? Email {SUPPORT_EMAIL}.</p>
     </article>
   );

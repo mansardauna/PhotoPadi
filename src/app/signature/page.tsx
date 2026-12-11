@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ad-slot";
 import type { Metadata } from "next";
 import { SignatureTool } from "@/components/signature-tool";
 import { Faq, PresetLinks, TrustBar } from "@/components/sections";
@@ -47,7 +48,9 @@ export default function SignaturePage() {
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
         <SignatureTool />
       </section>
+      <AdSlot kind="native" className="px-5 pb-6 sm:px-8" />
       <Faq items={faq} />
+      <AdSlot kind="banner" className="py-6" />
       <PresetLinks />
     </>
   );
