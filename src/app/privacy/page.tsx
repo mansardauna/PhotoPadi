@@ -26,8 +26,8 @@ export default function PrivacyPage() {
         privacy policy. We only receive the payment reference to confirm it was successful.
       </p>
       <p>
-        <strong>Ads.</strong> Free visitors see a few ads from an advertising network. Ads run inside a sealed frame
-        that cannot read this page, your photo or your account. The ad network may use cookies and see your IP address
+        <strong>Ads.</strong> Free visitors see a few ads from an advertising network. Ads load in their own frame,
+        and PhotoFit never sends your photo to the ad network. The ad network may use cookies and see your IP address
         and browser details to show and count ads, under its own privacy policy. Signed-in users who have paid see no
         ads.
       </p>

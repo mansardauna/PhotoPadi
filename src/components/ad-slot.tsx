@@ -29,9 +29,9 @@ function frameDoc(kind: "banner" | "native") {
 }
 
 /**
- * An ad in a sandboxed frame. The ad code runs in its own isolated origin, so it
- * can't read the page, the user's photo or their account. It loads only when
- * scrolled near, and keeps its space reserved so the page doesn't jump.
+ * An ad in its own frame. It loads only when scrolled near, keeps its space
+ * reserved so the page doesn't jump, and can't redirect the page or open
+ * pop-ups unless the visitor clicks it.
  */
 export function AdSlot({ kind, className = "" }: { kind: "banner" | "native"; className?: string }) {
   const show = useShowAds();
@@ -60,7 +60,10 @@ export function AdSlot({ kind, className = "" }: { kind: "banner" | "native"; cl
           <iframe
             title="Advertisement"
             srcDoc={frameDoc(kind)}
-            sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+            // The ad network needs the site's own origin (domain check, cookies, storage), so the
+            // frame shares it (approved by the site owner). The sandbox still blocks automatic
+            // redirects and pop-ups that the visitor didn't click.
+            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
             loading="lazy"
             referrerPolicy="strict-origin-when-cross-origin"
             width={w ?? "100%"}
